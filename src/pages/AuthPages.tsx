@@ -1,0 +1,650 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
+import {
+  AlertCircle,
+  ArrowRight,
+  Check,
+  Eye,
+  EyeOff,
+  Github,
+  Loader2,
+  Lock,
+  Mail,
+  User,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { DevLinkLogo } from '@/components/ui/DevLinkLogo';
+import { MotionPage } from '@/components/motion';
+import { DASHBOARD_CONFIG } from '@/data/config';
+import { useAppStore } from '@/store/useAppStore';
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { cn } from '@/lib/utils';
+
+const loginSchema = z.object({
+  email: z.string().trim().email('Enter a valid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+  name: z.string().optional(),
+  rememberMe: z.boolean().optional(),
+});
+
+const signupSchema = z.object({
+  name: z.string().trim().min(2, 'Enter your full name'),
+  email: z.string().trim().email('Enter a valid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+  rememberMe: z.boolean().optional(),
+});
+
+const forgotSchema = z.object({
+  email: z.string().trim().email('Enter a valid email address'),
+  name: z.string().optional(),
+  password: z.string().optional(),
+  rememberMe: z.boolean().optional(),
+});
+
+const verifySchema = z.object({
+  email: z.string().optional(),
+  password: z.string().optional(),
+  name: z.string().optional(),
+  rememberMe: z.boolean().optional(),
+});
+
+interface AuthFormValues {
+  name?: string;
+  email?: string;
+  password?: string;
+  rememberMe?: boolean;
+}
+
+interface AuthPageProps {
+  mode: 'login' | 'signup' | 'forgot' | 'verify';
+}
+
+const GoogleIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg
+    aria-hidden="true"
+    width={20}
+    height={20}
+    viewBox="0 0 24 24"
+    className={cn('block h-5 w-5 shrink-0 flex-none', className)}
+  >
+    <path
+      fill="#4285F4"
+      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+    />
+  </svg>
+);
+
+export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
+  const loginSession = useAppStore((s) => s.loginSession);
+  const shouldReduceMotion = useReducedMotion();
+
+  const searchParams = new URLSearchParams(location.search);
+  const rawRedirect = searchParams.get('redirect');
+  const signupRole = searchParams.get('role');
+  const fromState = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+  const redirectTarget =
+    rawRedirect && rawRedirect.startsWith('/')
+      ? rawRedirect
+      : fromState && fromState.startsWith('/')
+        ? fromState
+        : '/app';
+
+  usePageMeta(
+    mode === 'login'
+      ? 'Log in — DevLinkHub'
+      : mode === 'signup'
+        ? 'Create account — DevLinkHub'
+        : mode === 'forgot'
+          ? 'Reset password — DevLinkHub'
+          : 'Verify email — DevLinkHub',
+    'Sign in or create a DevLinkHub account to join hackathons, match teammates, and organize events.'
+  );
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [capsLockOn, setCapsLockOn] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [shakeKey, setShakeKey] = useState(0);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+
+  const schema =
+    mode === 'login'
+      ? loginSchema
+      : mode === 'signup'
+        ? signupSchema
+        : mode === 'forgot'
+          ? forgotSchema
+          : verifySchema;
+
+  const form = useForm<AuthFormValues>({
+    resolver: zodResolver(schema),
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
+    defaultValues: {
+      name: '',
+      email: '',
+      password: '',
+      rememberMe: true,
+    },
+  });
+
+  useEffect(() => {
+    setAuthError(null);
+    setShowPassword(false);
+    form.reset({
+      name: '',
+      email: '',
+      password: '',
+      rememberMe: true,
+    });
+    if (mode !== 'verify' && typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      const id = window.setTimeout(() => {
+        emailInputRef.current?.focus();
+      }, 40);
+      return () => window.clearTimeout(id);
+    }
+    return undefined;
+  }, [mode, form]);
+
+  const emailValue = form.watch('email') ?? '';
+  const rememberMe = Boolean(form.watch('rememberMe'));
+  const emailLooksValid =
+    emailValue.trim().length > 0 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue.trim()) &&
+    !form.formState.errors.email;
+
+  const triggerShake = (message?: string) => {
+    if (message) setAuthError(message);
+    setShakeKey((k) => k + 1);
+  };
+
+  const handleCapsLockCheck = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    setCapsLockOn(e.getModifierState('CapsLock'));
+  };
+
+  const handleOAuth = (provider: 'Google' | 'GitHub') => {
+    loginSession();
+    toast.success(`Signed in with ${provider}`);
+    navigate(mode === 'signup' ? '/onboarding' : redirectTarget, { replace: true });
+  };
+
+  const handleDemoLogin = async () => {
+    setAuthError(null);
+    setIsSubmitting(true);
+    await new Promise((r) => setTimeout(r, 300));
+    loginSession(DASHBOARD_CONFIG.ORGANIZER.email);
+    setIsSubmitting(false);
+    toast.success(`Signed in as demo account (${DASHBOARD_CONFIG.ORGANIZER.name})`);
+    navigate(redirectTarget, { replace: true });
+  };
+
+  const onSubmit = async (values: AuthFormValues) => {
+    setAuthError(null);
+    setIsSubmitting(true);
+
+    await new Promise((r) => setTimeout(r, 400));
+
+    if (mode === 'forgot') {
+      setIsSubmitting(false);
+      toast.success('Password reset link sent to your inbox');
+      navigate('/verify-email');
+      return;
+    }
+
+    if (mode === 'signup') {
+      loginSession(values.email?.trim());
+      setIsSubmitting(false);
+      toast.success('Account created! Let us customize your workspace.');
+      navigate('/onboarding');
+      return;
+    }
+
+    if (mode === 'verify') {
+      loginSession();
+      setIsSubmitting(false);
+      navigate('/onboarding');
+      return;
+    }
+
+    if (values.password === 'wrongpass') {
+      setIsSubmitting(false);
+      triggerShake('Invalid email or password. Please check your credentials and try again.');
+      return;
+    }
+
+    loginSession(values.email?.trim());
+    setIsSubmitting(false);
+    toast.success('Signed in to DevLinkHub');
+    navigate(redirectTarget, { replace: true });
+  };
+
+  const onInvalid = () => {
+    triggerShake('Please check the highlighted fields below.');
+  };
+
+  const emailRegister = form.register('email', {
+    setValueAs: (v: string) => (typeof v === 'string' ? v.trim() : v),
+    onBlur: (e) => {
+      if (e.target.value.trim().length > 0) {
+        void form.trigger('email');
+      }
+    },
+  });
+
+  if (isAuthenticated && (mode === 'login' || mode === 'signup')) {
+    return <Navigate to={redirectTarget} replace />;
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#FAFAFA] text-[#0A0A0A]">
+      {/* Centered Header + Auth Column */}
+      <div className="mx-auto flex w-full max-w-[468px] flex-1 flex-col justify-center px-5 py-10 sm:px-6">
+        <header className="mb-7 flex justify-center">
+          <Link
+            to="/"
+            aria-label="DevLinkHub Home"
+            className="inline-flex rounded-2xl p-1 transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
+          >
+            <DevLinkLogo sizeClass="h-14" />
+          </Link>
+        </header>
+
+        <main className="w-full">
+          <AnimatePresence mode="wait" initial={false}>
+            <MotionPage key={mode} className="w-full">
+              <m.div
+                key={shakeKey}
+                animate={
+                  shakeKey > 0 && !shouldReduceMotion
+                    ? { x: [0, -8, 8, -6, 6, -3, 3, 0] }
+                    : undefined
+                }
+                transition={{ duration: 0.35 }}
+                className="mx-auto w-full rounded-2xl border border-black/[0.08] bg-white p-6 shadow-[0_14px_38px_-14px_rgba(10,10,10,0.09)] sm:p-8"
+              >
+            <div className="mb-6 text-center">
+              <h1 className="font-heading text-[32px] font-extrabold leading-[1.12] tracking-tight text-[#0A0A0A] sm:text-[34px]">
+                {mode === 'login'
+                  ? 'Welcome back'
+                  : mode === 'signup'
+                    ? 'Create your account'
+                    : mode === 'forgot'
+                      ? 'Reset password'
+                      : 'Check your inbox'}
+              </h1>
+              <p className="mt-2 text-[16px] leading-[1.45] text-[#3F4558]">
+                {mode === 'login'
+                  ? 'Sign in to join hackathons, match squads, or run your event.'
+                  : mode === 'signup'
+                    ? signupRole === 'organizer'
+                      ? 'Launch your DevLinkHub organizer workspace and run your event end to end.'
+                      : 'Join DevLinkHub free as a developer or launch an organizer workspace.'
+                    : mode === 'forgot'
+                      ? 'Enter your email address and we will send reset instructions.'
+                      : 'We sent a verification link to your inbox. Continue below once verified.'}
+              </p>
+            </div>
+
+            {/* Social Login Buttons */}
+            {(mode === 'login' || mode === 'signup') && (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleOAuth('Google')}
+                    className="inline-flex h-11 min-w-0 items-center justify-center gap-2.5 rounded-[12px] border border-black/12 bg-white px-4 text-[14px] font-semibold text-[#0A0A0A] transition-all hover:border-black/30 hover:bg-[#F5F5F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
+                  >
+                    <GoogleIcon />
+                    <span className="truncate">Google</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOAuth('GitHub')}
+                    className="inline-flex h-11 min-w-0 items-center justify-center gap-2.5 rounded-[12px] border border-black/12 bg-white px-4 text-[14px] font-semibold text-[#0A0A0A] transition-all hover:border-black/30 hover:bg-[#F5F5F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
+                  >
+                    <Github
+                      aria-hidden="true"
+                      width={20}
+                      height={20}
+                      className="block h-5 w-5 shrink-0 flex-none text-[#0A0A0A]"
+                    />
+                    <span className="truncate">GitHub</span>
+                  </button>
+                </div>
+
+                <div className="my-6 flex items-center">
+                  <div className="h-px flex-1 bg-[#E8EAF2]" />
+                  <span className="px-3 text-[13px] font-medium text-[#4B5568]">
+                    or continue with email
+                  </span>
+                  <div className="h-px flex-1 bg-[#E8EAF2]" />
+                </div>
+              </>
+            )}
+
+            {/* Accessible Error Region */}
+            <div aria-live="polite">
+              {authError && (
+                <div
+                  role="alert"
+                  className="mb-5 flex items-start gap-2.5 rounded-[12px] border border-[#DC2626]/35 bg-[#FDECEC] px-3.5 py-3 text-[13px] font-medium text-[#DC2626]"
+                >
+                  <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{authError}</span>
+                </div>
+              )}
+            </div>
+
+            <form
+              onSubmit={form.handleSubmit(onSubmit, onInvalid)}
+              noValidate
+              className="space-y-5"
+            >
+              {mode === 'signup' && (
+                <div>
+                  <label
+                    htmlFor="auth-name"
+                    className="mb-1.5 block text-[14px] font-semibold text-[#0A0A0A]"
+                  >
+                    Full name
+                  </label>
+                  <div className="relative">
+                    <User
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#6B7289]"
+                    />
+                    <input
+                      id="auth-name"
+                      type="text"
+                      autoComplete="name"
+                      placeholder="Enter your full name"
+                      aria-invalid={Boolean(form.formState.errors.name)}
+                      aria-describedby={form.formState.errors.name ? 'auth-name-err' : undefined}
+                      {...form.register('name')}
+                      className={cn(
+                        'h-12 w-full rounded-[12px] border bg-white pl-11 pr-3.5 text-[15px] text-[#0A0A0A] placeholder:text-[#6B7289] transition-colors focus:outline-none focus:ring-[3px]',
+                        form.formState.errors.name
+                          ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
+                          : 'border-black/12 hover:border-black/25 focus:border-[#0A0A0A] focus:ring-black/10'
+                      )}
+                    />
+                  </div>
+                  {form.formState.errors.name && (
+                    <p
+                      id="auth-name-err"
+                      className="mt-1.5 flex items-center gap-1.5 text-[13px] text-[#DC2626]"
+                    >
+                      <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                      <span>{form.formState.errors.name.message}</span>
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {mode !== 'verify' && (
+                <div>
+                  <label
+                    htmlFor="auth-email"
+                    className="mb-1.5 block text-[14px] font-semibold text-[#0A0A0A]"
+                  >
+                    Email address
+                  </label>
+                  <div className="relative">
+                    <Mail
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#6B7289]"
+                    />
+                    <input
+                      id="auth-email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      placeholder="you@domain.com"
+                      aria-invalid={Boolean(form.formState.errors.email)}
+                      aria-describedby={form.formState.errors.email ? 'auth-email-err' : undefined}
+                      {...emailRegister}
+                      ref={(el) => {
+                        emailRegister.ref(el);
+                        emailInputRef.current = el;
+                      }}
+                      className={cn(
+                        'h-12 w-full rounded-[12px] border bg-white pl-11 pr-10 text-[15px] text-[#0A0A0A] placeholder:text-[#6B7289] transition-colors focus:outline-none focus:ring-[3px]',
+                        form.formState.errors.email
+                          ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
+                          : 'border-black/12 hover:border-black/25 focus:border-[#0A0A0A] focus:ring-black/10'
+                      )}
+                    />
+                    {emailLooksValid && (
+                      <Check
+                        aria-label="Email format valid"
+                        className="pointer-events-none absolute right-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#16A34A]"
+                      />
+                    )}
+                  </div>
+                  {form.formState.errors.email && (
+                    <p
+                      id="auth-email-err"
+                      className="mt-1.5 flex items-center gap-1.5 text-[13px] text-[#DC2626]"
+                    >
+                      <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                      <span>{form.formState.errors.email.message}</span>
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {(mode === 'login' || mode === 'signup') && (
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label
+                      htmlFor="auth-password"
+                      className="text-[14px] font-semibold text-[#0A0A0A]"
+                    >
+                      Password
+                    </label>
+                    {mode === 'login' && (
+                      <Link
+                        to="/forgot-password"
+                        className="rounded text-[13px] font-semibold text-[#3A3A3A] hover:text-[#0A0A0A] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
+                      >
+                        Forgot password?
+                      </Link>
+                    )}
+                  </div>
+
+                  <div className="relative">
+                    <Lock
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#6B7289]"
+                    />
+                    <input
+                      id="auth-password"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      placeholder="Minimum 6 characters"
+                      aria-invalid={Boolean(form.formState.errors.password)}
+                      aria-describedby={
+                        form.formState.errors.password ? 'auth-password-err' : undefined
+                      }
+                      onKeyDown={handleCapsLockCheck}
+                      onKeyUp={handleCapsLockCheck}
+                      {...form.register('password')}
+                      className={cn(
+                        'h-12 w-full rounded-[12px] border bg-white pl-11 pr-12 text-[15px] text-[#0A0A0A] placeholder:text-[#6B7289] transition-colors focus:outline-none focus:ring-[3px]',
+                        form.formState.errors.password
+                          ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
+                          : 'border-black/12 hover:border-black/25 focus:border-[#0A0A0A] focus:ring-black/10'
+                      )}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#6B7289] transition-colors hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+                    >
+                      {showPassword ? (
+                        <EyeOff aria-hidden="true" className="h-4.5 w-4.5" />
+                      ) : (
+                        <Eye aria-hidden="true" className="h-4.5 w-4.5" />
+                      )}
+                    </button>
+                  </div>
+
+                  {capsLockOn && (
+                    <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-[#FEF3E2] px-2.5 py-1 text-[13px] font-semibold text-[#D97706]">
+                      <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" />
+                      Caps Lock is on
+                    </span>
+                  )}
+
+                  {form.formState.errors.password && (
+                    <p
+                      id="auth-password-err"
+                      className="mt-1.5 flex items-center gap-1.5 text-[13px] text-[#DC2626]"
+                    >
+                      <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                      <span>{form.formState.errors.password.message}</span>
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {mode === 'login' && (
+                <label className="flex w-fit cursor-pointer items-center gap-2.5 select-none">
+                  <input
+                    type="checkbox"
+                    {...form.register('rememberMe')}
+                    className="peer sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'inline-flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#0A0A0A] peer-focus-visible:ring-offset-2',
+                      rememberMe
+                        ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
+                        : 'border-black/25 bg-white text-transparent'
+                    )}
+                  >
+                    <Check className="h-3 w-3 stroke-[3]" />
+                  </span>
+                  <span className="text-[14px] text-[#0A0A0A]">Keep me signed in</span>
+                </label>
+              )}
+
+              {mode === 'verify' && (
+                <div className="flex items-center gap-3 rounded-[12px] border border-black/10 bg-[#F5F5F4] p-4 text-sm font-medium text-[#0A0A0A]">
+                  <Mail aria-hidden="true" className="h-5 w-5 shrink-0 text-[#0A0A0A]" />
+                  <span>Click below once verified to launch your workspace onboarding.</span>
+                </div>
+              )}
+
+              <div className="space-y-3 pt-1">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={cn(
+                    'group inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] px-5 text-[15px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2',
+                    isSubmitting
+                      ? 'cursor-not-allowed bg-[#EAEAE8] text-[#6B6B6B]'
+                      : 'bg-gradient-to-b from-[#2A2A2C] to-[#0A0A0A] text-white shadow-[0_8px_20px_rgba(10,10,10,0.18)] hover:-translate-y-px hover:brightness-110'
+                  )}
+                >
+                  {isSubmitting && (
+                    <Loader2 aria-hidden="true" className="h-4.5 w-4.5 animate-spin" />
+                  )}
+                  <span>
+                    {mode === 'login'
+                      ? isSubmitting
+                        ? 'Logging in...'
+                        : 'Log in'
+                      : mode === 'signup'
+                        ? 'Create account'
+                        : mode === 'forgot'
+                          ? 'Send reset link'
+                          : 'Continue to onboarding'}
+                  </span>
+                  {!isSubmitting && (
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                    />
+                  )}
+                </button>
+
+                {mode === 'login' && (
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={handleDemoLogin}
+                    className="inline-flex h-10 w-full items-center justify-center rounded-[12px] text-[14px] font-semibold text-[#3A3A3A] transition-colors hover:bg-[#F5F5F4] hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+                  >
+                    Use demo account (no credentials needed)
+                  </button>
+                )}
+              </div>
+            </form>
+
+            <p className="mt-6 text-center text-[14px] text-[#52525B]">
+              {mode === 'login' ? (
+                <>
+                  New to DevLinkHub?{' '}
+                  <Link
+                    to="/signup"
+                    className="font-semibold text-[#0A0A0A] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+                  >
+                    Create an account
+                  </Link>
+                </>
+              ) : (
+                <>
+                  Already have an account?{' '}
+                  <Link
+                    to="/login"
+                    className="font-semibold text-[#0A0A0A] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+                  >
+                    Log in
+                  </Link>
+                </>
+              )}
+            </p>
+            </m.div>
+          </MotionPage>
+        </AnimatePresence>
+      </main>
+      </div>
+
+      {/* Pinned Footer */}
+      <footer className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-3 px-6 pb-8 text-[13px] font-medium text-[#52525B] lg:px-10">
+        <span>© 2026 DevLinkHub</span>
+        <div className="flex items-center gap-5">
+          <Link to="/privacy" className="hover:underline">
+            Privacy
+          </Link>
+          <Link to="/terms" className="hover:underline">
+            Terms
+          </Link>
+        </div>
+      </footer>
+    </div>
+  );
+};

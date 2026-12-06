@@ -1,0 +1,68 @@
+export type Locale = 'EN' | 'HI';
+
+const translations = {
+  EN: {
+    build: 'BUILD',
+    connect: 'CONNECT',
+    grow: 'GROW',
+    system: 'SYSTEM',
+    dashboard: 'Mission Control',
+    analytics: 'Insights',
+    liveActivity: 'Live Feed',
+    timeline: 'Event Roadmap',
+    dataCenter: 'Builders',
+    actionCenter: 'Squad Board',
+    teams: 'Squads',
+    evaluators: 'Judges',
+    mentors: 'Mentor Hub',
+    communications: 'Broadcast',
+    certificates: 'Certificates',
+    eventReport: 'Event Report',
+    pulse: 'Build Pulse',
+    demoDay: 'Demo Day',
+    replay: 'Event Replay',
+    moderators: 'Moderators',
+    profile: 'Profile',
+    settings: 'Settings',
+    guides: 'Guides',
+    searchPlaceholder: 'Search pages, squads, builders...',
+    helpSupport: 'Help & Support',
+    roadmap: 'Roadmap',
+    eventHealth: 'Event Health',
+  },
+  HI: {
+    build: 'बिल्ड',
+    connect: 'कनेक्ट',
+    grow: 'ग्रो',
+    system: 'सिस्टम',
+    dashboard: 'मिशन कंट्रोल',
+    analytics: 'इनसाइट्स',
+    liveActivity: 'लाइव फ़ीड',
+    timeline: 'इवेंट रोडमैप',
+    dataCenter: 'बिल्डर्स',
+    actionCenter: 'स्क्वाड बोर्ड',
+    teams: 'स्क्वाड्स',
+    evaluators: 'जज पैनल',
+    mentors: 'मेंटर हब',
+    communications: 'ब्रॉडकास्ट',
+    certificates: 'प्रमाणपत्र',
+    eventReport: 'इवेंट रिपोर्ट',
+    pulse: 'बिल्ड पल्स',
+    demoDay: 'डेमो डे',
+    replay: 'इवेंट रीप्ले',
+    moderators: 'मॉडरेटर',
+    profile: 'प्रोफ़ाइल',
+    settings: 'सेटिंग्स',
+    guides: 'गाइड्स',
+    searchPlaceholder: 'पेज, स्क्वाड या बिल्डर खोजें...',
+    helpSupport: 'सहायता',
+    roadmap: 'रोडमैप',
+    eventHealth: 'इवेंट स्वास्थ्य',
+  },
+} as const;
+
+export type TranslationKey = keyof (typeof translations)['EN'];
+
+export function t(locale: Locale, key: TranslationKey): string {
+  return translations[locale][key] ?? translations.EN[key];
+}

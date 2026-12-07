@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowRight,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { DevLinkLogo } from '@/components/ui/DevLinkLogo';
+import { Input } from '@/components/ui/Input';
 import { MotionPage } from '@/components/motion';
 import { DASHBOARD_CONFIG } from '@/data/config';
 import { useAppStore } from '@/store/useAppStore';
@@ -101,12 +102,21 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
   const rawRedirect = searchParams.get('redirect');
   const signupRole = searchParams.get('role');
   const fromState = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
-  const redirectTarget =
-    rawRedirect && rawRedirect.startsWith('/')
-      ? rawRedirect
-      : fromState && fromState.startsWith('/')
-        ? fromState
-        : '/app';
+  const isSafeAppRedirect = (target: string | null | undefined): target is string =>
+    Boolean(
+      target &&
+        target.startsWith('/') &&
+        !target.startsWith('//') &&
+        !target.startsWith('/login') &&
+        !target.startsWith('/signup') &&
+        !target.startsWith('/forgot-password') &&
+        !target.startsWith('/verify-email')
+    );
+  const redirectTarget = isSafeAppRedirect(rawRedirect)
+    ? rawRedirect
+    : isSafeAppRedirect(fromState)
+      ? fromState
+      : '/app';
 
   usePageMeta(
     mode === 'login'
@@ -269,9 +279,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         </header>
 
         <main className="w-full">
-          <AnimatePresence mode="wait" initial={false}>
-            <MotionPage key={mode} className="w-full">
-              <m.div
+          <MotionPage key={mode} className="w-full">
+            <m.div
                 key={shakeKey}
                 animate={
                   shakeKey > 0 && !shouldReduceMotion
@@ -372,7 +381,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                       aria-hidden="true"
                       className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#6B7289]"
                     />
-                    <input
+                    <Input
                       id="auth-name"
                       type="text"
                       autoComplete="name"
@@ -381,10 +390,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                       aria-describedby={form.formState.errors.name ? 'auth-name-err' : undefined}
                       {...form.register('name')}
                       className={cn(
-                        'h-12 w-full rounded-[12px] border bg-white pl-11 pr-3.5 text-[15px] text-[#0A0A0A] placeholder:text-[#6B7289] transition-colors focus:outline-none focus:ring-[3px]',
-                        form.formState.errors.name
-                          ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
-                          : 'border-black/12 hover:border-black/25 focus:border-[#0A0A0A] focus:ring-black/10'
+                        'h-12 pl-11 pr-3.5 text-[15px] dark:border-black/12 dark:bg-white dark:text-[#0A0A0A] dark:focus:border-[#0A0A0A] dark:focus:ring-black/10',
+                        form.formState.errors.name &&
+                          'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
                       )}
                     />
                   </div>
@@ -413,7 +421,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                       aria-hidden="true"
                       className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#6B7289]"
                     />
-                    <input
+                    <Input
                       id="auth-email"
                       type="email"
                       required
@@ -427,10 +435,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                         emailInputRef.current = el;
                       }}
                       className={cn(
-                        'h-12 w-full rounded-[12px] border bg-white pl-11 pr-10 text-[15px] text-[#0A0A0A] placeholder:text-[#6B7289] transition-colors focus:outline-none focus:ring-[3px]',
-                        form.formState.errors.email
-                          ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
-                          : 'border-black/12 hover:border-black/25 focus:border-[#0A0A0A] focus:ring-black/10'
+                        'h-12 pl-11 pr-10 text-[15px] dark:border-black/12 dark:bg-white dark:text-[#0A0A0A] dark:focus:border-[#0A0A0A] dark:focus:ring-black/10',
+                        form.formState.errors.email &&
+                          'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
                       )}
                     />
                     {emailLooksValid && (
@@ -476,7 +483,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                       aria-hidden="true"
                       className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#6B7289]"
                     />
-                    <input
+                    <Input
                       id="auth-password"
                       type={showPassword ? 'text' : 'password'}
                       required
@@ -490,10 +497,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                       onKeyUp={handleCapsLockCheck}
                       {...form.register('password')}
                       className={cn(
-                        'h-12 w-full rounded-[12px] border bg-white pl-11 pr-12 text-[15px] text-[#0A0A0A] placeholder:text-[#6B7289] transition-colors focus:outline-none focus:ring-[3px]',
-                        form.formState.errors.password
-                          ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
-                          : 'border-black/12 hover:border-black/25 focus:border-[#0A0A0A] focus:ring-black/10'
+                        'h-12 pl-11 pr-12 text-[15px] dark:border-black/12 dark:bg-white dark:text-[#0A0A0A] dark:focus:border-[#0A0A0A] dark:focus:ring-black/10',
+                        form.formState.errors.password &&
+                          'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
                       )}
                     />
                     <button
@@ -629,8 +635,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
             </p>
             </m.div>
           </MotionPage>
-        </AnimatePresence>
-      </main>
+        </main>
       </div>
 
       {/* Pinned Footer */}

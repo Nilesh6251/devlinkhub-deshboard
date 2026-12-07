@@ -17,16 +17,23 @@ function mergeRefs<T>(a: React.ForwardedRef<T>, b: React.MutableRefObject<T | nu
 }
 
 export const MotionBackdrop = React.forwardRef<HTMLDivElement, HTMLMotionProps<'div'>>(
-  ({ className, onClick, ...props }, ref) => {
+  ({ className, onClick, style, ...props }, ref) => {
     const { reduced } = useMotionPrefs();
+    const localRef = useRef<HTMLDivElement | null>(null);
     return (
       <m.div
-        ref={ref}
+        ref={mergeRefs(ref, localRef)}
         variants={reduced ? REDUCED_FADE_VARIANTS : overlayBackdrop}
         initial="initial"
         animate="animate"
         exit="exit"
+        onAnimationStart={(def) => {
+          if (def === 'exit' && localRef.current) {
+            localRef.current.style.pointerEvents = 'none';
+          }
+        }}
         onClick={onClick}
+        style={style}
         className={className}
         {...props}
       />

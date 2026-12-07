@@ -49,7 +49,9 @@ export function clearFilterOnComplete(el: HTMLElement | null, definition: unknow
       (definition as { opacity?: number }).opacity === 1)
   ) {
     el.style.filter = 'none';
+    el.style.transform = 'none';
     el.style.willChange = 'auto';
+    el.style.pointerEvents = 'auto';
   }
 }
 

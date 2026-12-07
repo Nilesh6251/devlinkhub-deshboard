@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Command } from 'cmdk';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -24,17 +24,21 @@ export const CommandPalette: React.FC = () => {
   const { reduced } = useMotionPrefs();
   const navigate = useNavigate();
   const [activeValue, setActiveValue] = useState('');
+  const prevFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCommandPaletteOpen(!commandPaletteOpen);
+    if (commandPaletteOpen) {
+      prevFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    return () => {
+      const prev = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (prev && prev.isConnected) {
+        window.requestAnimationFrame(() => prev.focus());
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [commandPaletteOpen, setCommandPaletteOpen]);
+  }, [commandPaletteOpen]);
 
   const go = (path: string) => {
     navigate(path);

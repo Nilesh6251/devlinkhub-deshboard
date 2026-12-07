@@ -26,6 +26,7 @@ interface AppState {
   copilotOpen: boolean;
   tourOpen: boolean;
   notificationsDrawerOpen: boolean;
+  shortcutsOpen: boolean;
   reduceAnimations: boolean;
   locale: Locale;
   organizer: OrganizerProfile;
@@ -44,6 +45,7 @@ interface AppState {
   setCopilotOpen: (open: boolean) => void;
   setTourOpen: (open: boolean) => void;
   setNotificationsDrawerOpen: (open: boolean) => void;
+  setShortcutsOpen: (open: boolean) => void;
   setReduceAnimations: (reduce: boolean) => void;
   setLocale: (locale: Locale) => void;
   updateOrganizer: (patch: Partial<OrganizerProfile>) => void;
@@ -66,6 +68,7 @@ export const useAppStore = create<AppState>()(
       copilotOpen: false,
       tourOpen: false,
       notificationsDrawerOpen: false,
+      shortcutsOpen: false,
       reduceAnimations: false,
       locale: 'EN',
       organizer: {
@@ -105,6 +108,7 @@ export const useAppStore = create<AppState>()(
           commandPaletteOpen: false,
           copilotOpen: false,
           notificationsDrawerOpen: false,
+          shortcutsOpen: false,
         }),
       setTheme: (theme) => set({ theme }),
       cycleTheme: () =>
@@ -123,6 +127,7 @@ export const useAppStore = create<AppState>()(
       setCopilotOpen: (open) => set({ copilotOpen: open }),
       setTourOpen: (open) => set({ tourOpen: open }),
       setNotificationsDrawerOpen: (open) => set({ notificationsDrawerOpen: open }),
+      setShortcutsOpen: (open) => set({ shortcutsOpen: open }),
       setReduceAnimations: (reduceAnimations) => set({ reduceAnimations }),
       setLocale: (locale) => set({ locale }),
       updateOrganizer: (patch) =>
@@ -152,6 +157,65 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'devlinkhub-saas-store-v6',
+      version: 7,
+      migrate: (persistedState: unknown) => {
+        if (typeof window !== 'undefined') {
+          for (const legacyKey of [
+            'devlinkhub-saas-store-v1',
+            'devlinkhub-saas-store-v2',
+            'devlinkhub-saas-store-v3',
+            'devlinkhub-saas-store-v4',
+            'devlinkhub-saas-store-v5',
+          ]) {
+            try {
+              window.localStorage.removeItem(legacyKey);
+            } catch {
+              // Ignore storage quota/security errors
+            }
+          }
+        }
+        if (!persistedState || typeof persistedState !== 'object') {
+          return {};
+        }
+        const s = persistedState as Partial<AppState>;
+        const safeOrganizer: OrganizerProfile = {
+          ...DASHBOARD_CONFIG.ORGANIZER,
+          ...(s.organizer && typeof s.organizer === 'object' ? s.organizer : {}),
+          skills: Array.isArray(s.organizer?.skills)
+            ? s.organizer.skills
+            : [...DASHBOARD_CONFIG.ORGANIZER.skills],
+        };
+        return {
+          isAuthenticated: Boolean(s.isAuthenticated),
+          theme: s.theme === 'light' || s.theme === 'dark' || s.theme === 'system' ? s.theme : 'light',
+          sidebarCollapsed: Boolean(s.sidebarCollapsed),
+          locale: s.locale === 'EN' || s.locale === 'HI' ? s.locale : 'EN',
+          organizer: safeOrganizer,
+          workspaceOrgName:
+            typeof s.workspaceOrgName === 'string' && s.workspaceOrgName.trim()
+              ? s.workspaceOrgName
+              : 'DevLinkHub Labs India',
+          security:
+            s.security && typeof s.security === 'object'
+              ? s.security
+              : { twoFactorEnabled: false, lastPasswordUpdated: '14 Oct 2026' },
+          notificationPrefs:
+            s.notificationPrefs && typeof s.notificationPrefs === 'object'
+              ? s.notificationPrefs
+              : {
+                  registrations: true,
+                  submissions: true,
+                  mentorBookings: true,
+                  weeklyDigest: false,
+                },
+          notifications: Array.isArray(s.notifications) ? s.notifications : DEFAULT_NOTIFICATIONS,
+          reduceAnimations: Boolean(s.reduceAnimations),
+          apiKey:
+            typeof s.apiKey === 'string' && s.apiKey.trim()
+              ? s.apiKey
+              : 'dlh_live_98f4a21c7b9e301d8f4a',
+        };
+      },
       partialize: (state) => ({
         isAuthenticated: state.isAuthenticated,
         theme: state.theme,

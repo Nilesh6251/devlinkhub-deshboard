@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Sparkles, WifiOff } from 'lucide-react';
 import { TopNavbar } from '@/components/layout/TopNavbar';
@@ -8,6 +8,7 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { AnimatedOutlet } from '@/components/AnimatedOutlet';
 import { prefetchLikelyRoutes } from '@/lib/routePrefetch';
+import { useGlobalShortcuts } from '@/hooks/useGlobalShortcuts';
 import { useAppStore } from '@/store/useAppStore';
 import { cn } from '@/lib/utils';
 
@@ -55,9 +56,9 @@ export const DashboardLayout: React.FC = () => {
   const tourOpen = useAppStore((s) => s.tourOpen);
   const setCommandPaletteOpen = useAppStore((s) => s.setCommandPaletteOpen);
   const setCopilotOpen = useAppStore((s) => s.setCopilotOpen);
+  const setShortcutsOpen = useAppStore((s) => s.setShortcutsOpen);
 
   const [offline, setOffline] = useState(!navigator.onLine);
-  const gPressedRef = useRef(false);
 
   useEffect(() => {
     prefetchLikelyRoutes();
@@ -76,50 +77,16 @@ export const DashboardLayout: React.FC = () => {
     };
   }, []);
 
-  // Global shortcuts: Ctrl/Cmd+K, Ctrl/Cmd+J, G+D, G+A, /
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCommandPaletteOpen(!useAppStore.getState().commandPaletteOpen);
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') {
-        e.preventDefault();
-        setCopilotOpen(!useAppStore.getState().copilotOpen);
-        return;
-      }
-
-      const target = e.target as HTMLElement | null;
-      const inInput =
-        target?.tagName === 'INPUT' ||
-        target?.tagName === 'TEXTAREA' ||
-        target?.isContentEditable;
-      if (inInput) return;
-
-      if (e.key === '/') {
-        e.preventDefault();
-        setCommandPaletteOpen(true);
-        return;
-      }
-      if (e.key.toLowerCase() === 'g') {
-        gPressedRef.current = true;
-        setTimeout(() => {
-          gPressedRef.current = false;
-        }, 900);
-        return;
-      }
-      if (gPressedRef.current && e.key.toLowerCase() === 'd') {
-        gPressedRef.current = false;
-        navigate('/app');
-      } else if (gPressedRef.current && e.key.toLowerCase() === 'a') {
-        gPressedRef.current = false;
-        navigate('/app/analytics');
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [navigate, setCommandPaletteOpen, setCopilotOpen]);
+  useGlobalShortcuts({
+    onToggleCommandPalette: () =>
+      setCommandPaletteOpen(!useAppStore.getState().commandPaletteOpen),
+    onOpenCommandPalette: () => setCommandPaletteOpen(true),
+    onToggleCopilot: () => setCopilotOpen(!useAppStore.getState().copilotOpen),
+    onToggleShortcuts: () => setShortcutsOpen(!useAppStore.getState().shortcutsOpen),
+    onNavigateDashboard: () => navigate('/app'),
+    onNavigateAnalytics: () => navigate('/app/analytics'),
+    onNavigatePulse: () => navigate('/app/pulse'),
+  });
 
   if (!isAuthenticated) {
     const redirectTarget = encodeURIComponent(location.pathname + location.search);

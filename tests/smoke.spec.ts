@@ -228,4 +228,149 @@ test.describe('DevLinkHub app smoke suite', () => {
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
+
+  test('Input typing, shortcut isolation, Command Palette close focus/overlay safety, and email+Enter login', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    const externalRequests: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('request', (req) => {
+      const url = req.url();
+      if (
+        (url.startsWith('http://') || url.startsWith('https://')) &&
+        !url.startsWith('http://localhost') &&
+        !url.startsWith('http://127.0.0.1')
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
+    // 1. Type into the login email field cleanly
+    await page.goto('/login');
+    const emailInput = page.locator('#auth-email');
+    await emailInput.click();
+    await page.keyboard.type('typed.user@devlinkhub.dev');
+    await expect(emailInput).toHaveValue('typed.user@devlinkhub.dev');
+
+    // Log in via email + password + Enter, confirm refresh keeps session
+    await page.locator('#auth-password').click();
+    await page.keyboard.type('secret123');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/app$/);
+    await page.reload();
+    await expect(page).toHaveURL(/\/app$/);
+
+    // Log out, then log in with the demo account to reach /app
+    await page.getByRole('button', { name: 'User menu' }).click();
+    await page.getByRole('menuitem', { name: 'Log out' }).click();
+    await page.getByRole('button', { name: /^Log out$/i }).click();
+    await expect(page).toHaveURL(/\/login/);
+
+    await page.getByRole('button', { name: /Use demo account/i }).click();
+    await expect(page).toHaveURL(/\/app$/);
+
+    // Verify no invisible overlay covers top navbar search once mounted
+    const globalSearch = page.getByLabel('Search pages, squads, builders');
+    await globalSearch.waitFor({ state: 'visible' });
+    const topHitTag = await page.evaluate(() => {
+      const input = document.querySelector('input[aria-label="Search pages, squads, builders"]');
+      if (!input) return null;
+      const r = input.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.tagName;
+    });
+    expect(topHitTag).toBe('INPUT');
+
+    // 2. Type g/? into global search without triggering Command Palette or Shortcuts modal
+    await globalSearch.click();
+    await page.keyboard.type('g/?');
+    await expect(globalSearch).toHaveValue('g/?');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await globalSearch.press('Escape');
+
+    // 3. Single-key & modifier shortcuts work when NOT typing: /, ?, Ctrl+J, G+A/P/D, Esc
+    await page.locator('h1').first().click();
+    await page.keyboard.press('/');
+    await expect(page.getByPlaceholder(/Search pages, teams, people/i)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByPlaceholder(/Search pages, teams, people/i)).toBeHidden();
+
+    // Confirm typing still works after opening and closing Command Palette
+    await globalSearch.click();
+    await globalSearch.fill('');
+    await page.keyboard.type('after-palette?g/test');
+    await expect(globalSearch).toHaveValue('after-palette?g/test');
+    await globalSearch.press('Escape');
+
+    await page.locator('h1').first().click();
+    await page.keyboard.press('?');
+    await expect(page.getByRole('heading', { name: /Keyboard Shortcuts/i })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('heading', { name: /Keyboard Shortcuts/i })).toBeHidden();
+
+    await page.keyboard.press('Control+j');
+    await expect(page.getByRole('dialog', { name: /Ask DevLink AI Copilot/i })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: /Ask DevLink AI Copilot/i })).toBeHidden();
+
+    await page.keyboard.press('g');
+    await page.keyboard.press('a');
+    await expect(page).toHaveURL(/\/app\/analytics/);
+    await page.keyboard.press('g');
+    await page.keyboard.press('p');
+    await expect(page).toHaveURL(/\/app\/pulse/);
+    await page.keyboard.press('g');
+    await page.keyboard.press('d');
+    await expect(page).toHaveURL(/\/app$/);
+
+    // Check typing g/? in Data Center search
+    await page.goto('/app/data-center');
+    const dcSearch = page.getByPlaceholder('Search name, email, college, city...');
+    await dcSearch.click();
+    await page.keyboard.type('g/?');
+    await expect(dcSearch).toHaveValue('g/?');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    // Check typing g/? inside modal input (Judges -> Add Evaluator) without triggering shortcuts behind modal
+    await page.goto('/app/evaluators');
+    await page.getByRole('button', { name: /Add Evaluator/i }).click();
+    const modalInput = page.getByRole('dialog').locator('input').first();
+    await modalInput.click();
+    await page.keyboard.type('Judge g/?');
+    await expect(modalInput).toHaveValue('Judge g/?');
+    await page.keyboard.press('Escape');
+
+    // Check typing g/? inside Broadcast subject & rich-text composer and Settings
+    await page.goto('/app/communications');
+    await page.getByRole('button', { name: /New Campaign/i }).click();
+    const subjectInput = page.getByPlaceholder('Enter campaign subject...');
+    await subjectInput.click();
+    await subjectInput.fill('');
+    await page.keyboard.type('Update g/? 2026');
+    await expect(subjectInput).toHaveValue('Update g/? 2026');
+    const richEditor = page.locator('[contenteditable="true"]').first();
+    await richEditor.click();
+    await page.keyboard.type(' Hello g/?');
+    await expect(richEditor).toContainText('Hello g/?');
+    await expect(page.getByPlaceholder(/Search pages, teams, people/i)).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: /Keyboard Shortcuts/i })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await page.goto('/app/settings');
+    const orgInput = page.locator('main input').first();
+    await orgInput.click();
+    await orgInput.fill('');
+    await page.keyboard.type('Org g/?');
+    await expect(orgInput).toHaveValue('Org g/?');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    expect(externalRequests).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
 });

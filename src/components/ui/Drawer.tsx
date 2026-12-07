@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Drawer as VaulDrawer } from 'vaul';
 import { AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
@@ -22,6 +22,22 @@ export const Drawer: React.FC<DrawerProps> = ({
   children,
   widthClass = 'max-w-lg',
 }) => {
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      prevFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      return undefined;
+    }
+    const prev = prevFocusRef.current;
+    prevFocusRef.current = null;
+    if (prev && prev.isConnected) {
+      window.requestAnimationFrame(() => prev.focus());
+    }
+    return undefined;
+  }, [open]);
+
   return (
     <VaulDrawer.Root direction="right" open={open} onOpenChange={onOpenChange}>
       <AnimatePresence>

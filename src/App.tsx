@@ -161,7 +161,12 @@ export function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <MotionProvider>
-          <BrowserRouter>
+          <BrowserRouter
+            future={{
+              v7_startTransition: true,
+              v7_relativeSplatPath: true,
+            }}
+          >
             <ScrollToTop />
             <Suspense fallback={<PageFallback />}>
               <Routes>
@@ -216,7 +221,13 @@ export function App() {
               </Routes>
             </Suspense>
           </BrowserRouter>
-          <Toaster richColors position="bottom-right" theme={resolvedToastTheme} />
+          <Toaster
+            richColors
+            position="bottom-right"
+            theme={resolvedToastTheme}
+            toastOptions={{ className: 'z-[70]' }}
+            style={{ zIndex: 70 }}
+          />
         </MotionProvider>
       </QueryClientProvider>
     </ErrorBoundary>

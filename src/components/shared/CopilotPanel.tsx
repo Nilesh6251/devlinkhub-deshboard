@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bar, BarChart, ResponsiveContainer, XAxis } from 'recharts';
 import { AnimatePresence, m } from 'framer-motion';
@@ -37,7 +37,24 @@ export const CopilotPanel: React.FC = () => {
   const { reduced } = useMotionPrefs();
   const navigate = useNavigate();
   const panelRef = useRef<HTMLElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
   const [input, setInput] = useState('');
+
+  useEffect(() => {
+    if (copilotOpen) {
+      prevFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      window.requestAnimationFrame(() => inputRef.current?.focus());
+    }
+    return () => {
+      const prev = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (prev && prev.isConnected) {
+        window.requestAnimationFrame(() => prev.focus());
+      }
+    };
+  }, [copilotOpen]);
   const [isTyping, setIsTyping] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -100,6 +117,15 @@ export const CopilotPanel: React.FC = () => {
         <m.aside
           ref={panelRef}
           aria-label="Ask DevLink AI Copilot"
+          role="dialog"
+          aria-modal="false"
+          tabIndex={-1}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              setCopilotOpen(false);
+            }
+          }}
           variants={reduced ? REDUCED_FADE_VARIANTS : copilotPanelVariants}
           initial="initial"
           animate="animate"
@@ -204,6 +230,8 @@ export const CopilotPanel: React.FC = () => {
             className="flex items-center gap-2 border-t border-[var(--border-subtle)] p-3"
           >
             <input
+              ref={inputRef}
+              type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about colleges, drop-offs, or actions..."

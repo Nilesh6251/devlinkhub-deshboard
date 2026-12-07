@@ -57,6 +57,8 @@ export const TopNavbar: React.FC = () => {
   const setTourOpen = useAppStore((s) => s.setTourOpen);
   const notificationsDrawerOpen = useAppStore((s) => s.notificationsDrawerOpen);
   const setNotificationsDrawerOpen = useAppStore((s) => s.setNotificationsDrawerOpen);
+  const shortcutsOpen = useAppStore((s) => s.shortcutsOpen);
+  const setShortcutsOpen = useAppStore((s) => s.setShortcutsOpen);
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
   const locale = useAppStore((s) => s.locale);
@@ -73,7 +75,6 @@ export const TopNavbar: React.FC = () => {
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [navSearch, setNavSearch] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [highlightIdx, setHighlightIdx] = useState(0);
@@ -153,23 +154,6 @@ export const TopNavbar: React.FC = () => {
     setNavSearch('');
     navigate(path);
   };
-
-  React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const inInput =
-        target?.tagName === 'INPUT' ||
-        target?.tagName === 'TEXTAREA' ||
-        target?.isContentEditable;
-      if (inInput) return;
-      if (e.key === '?') {
-        e.preventDefault();
-        setShortcutsOpen((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
 
   const unreadCount = notifications.filter((n) => n.unread).length;
   const visibleNotifs = notifications.filter(
@@ -290,7 +274,7 @@ export const TopNavbar: React.FC = () => {
               <div
                 role="listbox"
                 aria-label="Search results"
-                className="raised absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-80 overflow-y-auto p-1.5"
+                className="raised absolute left-0 right-0 top-[calc(100%+6px)] z-[60] max-h-80 overflow-y-auto p-1.5"
               >
                 {searchResults.length === 0 ? (
                   <p className="px-3 py-5 text-center text-[12.5px] text-[var(--ink-3)]">
@@ -353,7 +337,7 @@ export const TopNavbar: React.FC = () => {
                 {createMenuOpen && (
                   <DropdownMenu.Portal forceMount>
                     <DropdownMenu.Content align="end" sideOffset={8} asChild>
-                      <MotionDropdown className="z-50 w-56 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1.5 shadow-saas-hover">
+                      <MotionDropdown className="z-[60] w-56 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1.5 shadow-saas-hover">
                         <DropdownMenu.Item
                           onSelect={() => {
                             navigate('/app/timeline');
@@ -437,7 +421,7 @@ export const TopNavbar: React.FC = () => {
                 {notificationsDrawerOpen && (
                   <DropdownMenu.Portal forceMount>
                     <DropdownMenu.Content side="bottom" align="end" sideOffset={8} asChild>
-                      <MotionDropdown className="z-50 w-80 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 shadow-saas-hover sm:w-96">
+                      <MotionDropdown className="z-[60] w-80 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 shadow-saas-hover sm:w-96">
                         <div className="mb-2 flex items-center justify-between">
                           <span className="font-heading text-sm font-bold text-[var(--text-primary)]">
                             Notifications ({unreadCount})
@@ -551,7 +535,7 @@ export const TopNavbar: React.FC = () => {
                       }}
                       asChild
                     >
-                      <MotionDropdown className="z-50 w-72 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-saas-hover">
+                      <MotionDropdown className="z-[60] w-72 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-saas-hover">
                   {/* Profile Header */}
                   <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-2.5 pb-3 pt-1.5">
                     <Avatar name={organizer.name} src={organizer.avatarUrl} size="md" />
@@ -840,6 +824,7 @@ export const TopNavbar: React.FC = () => {
             { keys: 'Ctrl / Cmd + J', action: 'Toggle DevLink AI Copilot' },
             { keys: 'G then D', action: 'Jump to Mission Control' },
             { keys: 'G then A', action: 'Jump to Insights' },
+            { keys: 'G then P', action: 'Jump to Build Pulse' },
             { keys: '/', action: 'Quick focus Command Palette' },
             { keys: '?', action: 'Toggle this shortcuts guide' },
           ].map((row) => (

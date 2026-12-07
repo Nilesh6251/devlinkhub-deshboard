@@ -268,6 +268,35 @@ export const ProfilePage: React.FC = () => {
               </GradientButton>
             </div>
           </div>
+
+          <div className="border-t border-[var(--border-subtle)] pt-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-start gap-2.5">
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                <div className="min-w-0">
+                  <p className="text-[12.5px] font-semibold text-[var(--text-primary)]">
+                    Reduce animations
+                  </p>
+                  <p className="text-[11.5px] leading-snug text-[var(--text-muted)]">
+                    Use subtle opacity fades
+                  </p>
+                </div>
+              </div>
+              <Switch.Root
+                aria-label="Reduce animations"
+                checked={reduceAnimations}
+                onCheckedChange={(chk) => {
+                  setReduceAnimations(chk);
+                  toast.success(
+                    chk ? 'Reduced animations enabled' : 'Full motion transitions enabled'
+                  );
+                }}
+                className="relative h-6 w-11 shrink-0 cursor-pointer rounded-full bg-[var(--border-strong)] transition-colors data-[state=checked]:bg-[var(--accent-primary)]"
+              >
+                <Switch.Thumb className="block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-5" />
+              </Switch.Root>
+            </div>
+          </div>
         </MotionCard>
 
         {/* Details Form */}
@@ -406,36 +435,6 @@ export const ProfilePage: React.FC = () => {
           </div>
         </form>
       </div>
-
-      {/* Accessibility Preferences */}
-      <MotionCard interactive={false} className="saas-card p-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--accent-primary)]">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <div>
-              <h3 className="text-[14.5px] font-semibold text-[var(--text-primary)]">
-                Reduce animations
-              </h3>
-              <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--text-muted)]">
-                Collapse zoom and slide transitions into subtle opacity fades across the dashboard.
-              </p>
-            </div>
-          </div>
-          <Switch.Root
-            aria-label="Reduce animations"
-            checked={reduceAnimations}
-            onCheckedChange={(chk) => {
-              setReduceAnimations(chk);
-              toast.success(chk ? 'Reduced animations enabled' : 'Full motion transitions enabled');
-            }}
-            className="relative h-6 w-11 shrink-0 cursor-pointer rounded-full bg-[var(--border-strong)] transition-colors data-[state=checked]:bg-[var(--accent-primary)]"
-          >
-            <Switch.Thumb className="block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-5" />
-          </Switch.Root>
-        </div>
-      </MotionCard>
 
       {/* Photo Crop Modal */}
       <Modal

@@ -217,8 +217,6 @@ export function App() {
             richColors
             position="bottom-right"
             theme={resolvedToastTheme}
-            toastOptions={{ className: 'z-[70]' }}
-            style={{ zIndex: 70 }}
           />
         </MotionProvider>
       </QueryClientProvider>

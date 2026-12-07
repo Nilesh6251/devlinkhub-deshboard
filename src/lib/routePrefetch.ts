@@ -3,7 +3,6 @@ const prefetched = new Set<string>();
 const routeImporters: Record<string, () => Promise<unknown>> = {
   '/app': () => import('@/pages/OrganizerDashboardPage'),
   '/app/analytics': () => import('@/pages/AnalyticsPage'),
-  '/app/live-activity': () => import('@/pages/LiveActivityPage'),
   '/app/timeline': () => import('@/pages/TimelinePage'),
   '/app/data-center': () => import('@/pages/DataCenterPage'),
   '/app/action-center': () => import('@/pages/ActionCenterPage'),
@@ -15,7 +14,6 @@ const routeImporters: Record<string, () => Promise<unknown>> = {
   '/app/report': () => import('@/pages/EventReportPage'),
   '/app/pulse': () => import('@/pages/BuildPulsePage'),
   '/app/demo-day': () => import('@/pages/DemoDayPage'),
-  '/app/replay': () => import('@/pages/EventReplayPage'),
   '/app/profile': () => import('@/pages/ProfilePage'),
   '/app/settings': () => import('@/pages/WorkspaceSettingsPage'),
 };

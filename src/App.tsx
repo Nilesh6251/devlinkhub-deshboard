@@ -48,9 +48,6 @@ const OrganizerDashboardPage = lazyWithRetry(() =>
 const AnalyticsPage = lazyWithRetry(() =>
   import('@/pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
 );
-const LiveActivityPage = lazyWithRetry(() =>
-  import('@/pages/LiveActivityPage').then((m) => ({ default: m.LiveActivityPage }))
-);
 const TimelinePage = lazyWithRetry(() =>
   import('@/pages/TimelinePage').then((m) => ({ default: m.TimelinePage }))
 );
@@ -92,9 +89,6 @@ const BuildPulsePage = lazyWithRetry(() =>
 );
 const DemoDayPage = lazyWithRetry(() =>
   import('@/pages/DemoDayPage').then((m) => ({ default: m.DemoDayPage }))
-);
-const EventReplayPage = lazyWithRetry(() =>
-  import('@/pages/EventReplayPage').then((m) => ({ default: m.EventReplayPage }))
 );
 const MotionPlaygroundPage = lazyWithRetry(() =>
   import('@/pages/MotionPlaygroundPage').then((m) => ({ default: m.MotionPlaygroundPage }))
@@ -186,7 +180,6 @@ export function App() {
                 <Route path="/app" element={<DashboardLayout />}>
                   <Route index element={<OrganizerDashboardPage />} />
                   <Route path="analytics" element={<AnalyticsPage />} />
-                  <Route path="live-activity" element={<LiveActivityPage />} />
                   <Route path="timeline" element={<TimelinePage />} />
                   <Route path="data-center" element={<DataCenterPage />} />
                   <Route path="action-center" element={<ActionCenterPage />} />
@@ -198,7 +191,6 @@ export function App() {
                   <Route path="report" element={<EventReportPage />} />
                   <Route path="pulse" element={<BuildPulsePage />} />
                   <Route path="demo-day" element={<DemoDayPage />} />
-                  <Route path="replay" element={<EventReplayPage />} />
                   <Route path="profile" element={<ProfilePage />} />
                   <Route path="settings" element={<WorkspaceSettingsPage />} />
                   <Route path="moderators" element={<LockedPage feature="Moderators" />} />

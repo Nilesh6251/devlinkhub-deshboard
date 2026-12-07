@@ -8,16 +8,17 @@ interface StickyNoteProps {
 }
 
 export const StickyNote: React.FC<StickyNoteProps> = ({ title, children, className }) => (
-  <div className={cn('skeuo-sticky relative p-4', className)}>
-    <div
-      aria-hidden="true"
-      className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-black/10 dark:bg-white/15"
-    />
+  <div className={cn('saas-card flex flex-col justify-between p-5', className)}>
     {title && (
-      <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ink-3)]">
-        {title}
-      </p>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
+          {title}
+        </p>
+        <span className="h-2 w-2 rounded-full bg-amber-500" />
+      </div>
     )}
-    <div className="font-hand text-[18px] leading-snug text-[var(--ink)]">{children}</div>
+    <div className="flex-1 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
+      {children}
+    </div>
   </div>
 );

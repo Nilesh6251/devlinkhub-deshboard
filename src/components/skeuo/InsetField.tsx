@@ -9,12 +9,17 @@ interface InsetFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 export const InsetField = React.forwardRef<HTMLInputElement, InsetFieldProps>(
   ({ leftIcon, rightSlot, className, wrapperClassName, ...props }, ref) => (
-    <div className={cn('inset relative flex h-11 items-center px-3.5', wrapperClassName)}>
-      {leftIcon && <span className="mr-2.5 shrink-0 text-[var(--ink-3)]">{leftIcon}</span>}
+    <div
+      className={cn(
+        'relative flex h-10 items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 transition-colors focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary)]/15',
+        wrapperClassName
+      )}
+    >
+      {leftIcon && <span className="mr-2 shrink-0 text-[var(--text-muted)]">{leftIcon}</span>}
       <input
         ref={ref}
         className={cn(
-          'h-full w-full bg-transparent text-[14px] text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:outline-none',
+          'h-full w-full bg-transparent text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none',
           className
         )}
         {...props}

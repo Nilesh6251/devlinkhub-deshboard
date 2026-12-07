@@ -20,9 +20,11 @@ import { SearchInput } from '@/components/ui/SearchInput';
 import { GradientButton } from '@/components/ui/GradientButton';
 import { Drawer } from '@/components/ui/Drawer';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { StatusChip } from '@/components/ui/StatusChip';
 import { KpiSparkline } from '@/components/shared/KpiSparkline';
+import { ChartTooltip } from '@/components/shared/ChartTooltip';
 import { MotionCard, MotionItem, MotionList, MotionListItem, MotionStack } from '@/components/motion';
-import { Chip, Segmented, StickyNote } from '@/components/skeuo';
+import { Segmented } from '@/components/skeuo';
 import {
   getCommitsPerHour,
   getSquadHeartbeats,
@@ -78,97 +80,106 @@ export const BuildPulsePage: React.FC = () => {
   }, [heartbeats, statusFilter, search]);
 
   const stalledSquads = useMemo(
-    () => heartbeats.filter((h) => h.status === 'Stalled').slice(0, 3),
+    () => heartbeats.filter((h) => h.status === 'Stalled'),
     [heartbeats]
   );
 
+  const activeSquadsCount = heartbeats.filter((h) => h.status === 'Active').length;
+  const repoEventsCount = initialEvents.filter((e) => e.type === 'repo_created').length;
+
   return (
-    <MotionStack className="space-y-6">
+    <MotionStack className="space-y-5">
       <PageHeader
         title="Build Pulse"
-        subtitle="Live engineering telemetry across active hackathon repositories and squad velocity."
-        nextStep="Nudge stalled squads before the prototype submission freeze."
+        subtitle="Repository commit telemetry, active squad cadence, and stalled-team alerts."
+        badge={<StatusChip label={`Live · ${lastUpdated}`} tone="live" />}
         secondaryActions={
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Chip label={`Live · ${lastUpdated}`} tone="success" />
-            <Segmented<RangeKey>
-              value={range}
-              onChange={setRange}
-              options={[
-                { value: '6h', label: 'Last 6h' },
-                { value: '24h', label: '24h' },
-                { value: '48h', label: '48h' },
-                { value: 'All', label: 'All' },
-              ]}
-            />
-          </div>
+          <Segmented<RangeKey>
+            value={range}
+            onChange={setRange}
+            options={[
+              { value: '6h', label: '6h' },
+              { value: '24h', label: '24h' },
+              { value: '48h', label: '48h' },
+              { value: 'All', label: 'All' },
+            ]}
+          />
         }
       />
 
       <MotionList className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MotionListItem index={0}>
           <StatCard
-            title="Commits (last hour)"
+            title="Commits (streamed)"
             value={148 + liveCommitsDelta}
-            deltaPercent={16.2}
-            deltaLabel="vs prev hour"
-            icon={<GitCommitHorizontal className="h-5 w-5" />}
+            contextText="Git commits observed across monitored repos"
+            icon={<GitCommitHorizontal className="h-4 w-4" />}
           />
         </MotionListItem>
         <MotionListItem index={1}>
           <StatCard
-            title="Active squads now"
-            value={heartbeats.filter((h) => h.status === 'Active').length * 36}
-            deltaPercent={8.4}
-            deltaLabel="last 60m"
-            icon={<Users className="h-5 w-5" />}
+            title="Active Squads"
+            value={activeSquadsCount}
+            contextText={`Out of ${heartbeats.length} monitored finalist repos`}
+            icon={<Users className="h-4 w-4" />}
           />
         </MotionListItem>
         <MotionListItem index={2}>
           <StatCard
-            title="Stalled squads"
-            value={stalledSquads.length * 14}
-            deltaPercent={-4.5}
-            deltaLabel="need nudge"
-            icon={<AlertCircle className="h-5 w-5" />}
+            title="Stalled Squads"
+            value={stalledSquads.length}
+            contextText="8+ hours since last repository commit"
+            icon={<AlertCircle className="h-4 w-4" />}
           />
         </MotionListItem>
         <MotionListItem index={3}>
           <StatCard
-            title="Repos created"
-            value={initialEvents.filter((e) => e.type === 'repo_created').length * 32}
-            deltaPercent={11.0}
-            deltaLabel="verified GitHub"
-            icon={<GitBranch className="h-5 w-5" />}
+            title="Repos Initialized"
+            value={repoEventsCount}
+            contextText="Verified starter repositories tracked"
+            icon={<GitBranch className="h-4 w-4" />}
           />
         </MotionListItem>
       </MotionList>
 
       <MotionItem>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <ChartCard
             className="lg:col-span-8"
             title="Commits per hour"
-            subtitle="Actual repo commit velocity vs expected sprint pace"
+            subtitle="Actual repository commit velocity vs expected sprint baseline"
           >
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="pulseInkGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#0A0A0A" stopOpacity={0.28} />
-                      <stop offset="100%" stopColor="#0A0A0A" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#4F46E5" stopOpacity={0.26} />
+                      <stop offset="100%" stopColor="#4F46E5" stopOpacity={0.01} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#D4D4D4" />
-                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#6B6B6B' }} />
-                  <YAxis tick={{ fontSize: 12, fill: '#6B6B6B' }} />
-                  <Tooltip />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="var(--border-subtle)"
+                  />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip content={<ChartTooltip />} />
                   <Area
                     type="monotone"
                     dataKey="expected"
                     name="Expected pace"
-                    stroke="#6B6B6B"
+                    stroke="var(--text-muted)"
                     strokeDasharray="4 4"
                     fill="transparent"
                     animationDuration={reduced ? 0 : 400}
@@ -177,8 +188,8 @@ export const BuildPulsePage: React.FC = () => {
                     type="monotone"
                     dataKey="commits"
                     name="Commits"
-                    stroke="#0A0A0A"
-                    strokeWidth={2.5}
+                    stroke="#4F46E5"
+                    strokeWidth={2.25}
                     fill="url(#pulseInkGrad)"
                     animationDuration={reduced ? 0 : 500}
                   />
@@ -187,36 +198,45 @@ export const BuildPulsePage: React.FC = () => {
             </div>
           </ChartCard>
 
-          <div className="lg:col-span-4">
-            <StickyNote title="Needs a nudge" className="h-full">
-              <div className="space-y-3">
-                <p>No commits for 8+ hours on these squads:</p>
-                <div className="space-y-2.5 font-sans">
-                  {stalledSquads.map((sq) => (
-                    <div
-                      key={sq.id}
-                      className="raised flex items-center justify-between gap-2 rounded-xl p-2.5 text-[13px]"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate font-bold text-[var(--ink)]">{sq.name}</p>
-                        <p className="font-mono text-[11px] text-[var(--ink-3)]">
-                          Last active {sq.lastActivityLabel}
-                        </p>
-                      </div>
-                      <GradientButton
-                        size="sm"
-                        variant="outline"
-                        onClick={() => toast.success(`Sent reminder to ${sq.name}`)}
-                      >
-                        <Send className="h-3 w-3" />
-                        Remind
-                      </GradientButton>
-                    </div>
-                  ))}
+          <MotionCard interactive={false} className="saas-card flex flex-col justify-between p-5 lg:col-span-4">
+            <div>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">
+                    Needs Attention
+                  </h2>
+                  <p className="text-[12.5px] text-[var(--text-muted)]">
+                    No commits in 8+ hours
+                  </p>
                 </div>
+                <StatusChip label={`${stalledSquads.length} stalled`} tone="warning" />
               </div>
-            </StickyNote>
-          </div>
+
+              <div className="space-y-2.5">
+                {stalledSquads.slice(0, 3).map((sq) => (
+                  <div
+                    key={sq.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/60 p-3 text-[13px]"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-[var(--text-primary)]">{sq.name}</p>
+                      <p className="font-mono text-[11.5px] text-[var(--text-muted)]">
+                        Last active {sq.lastActivityLabel}
+                      </p>
+                    </div>
+                    <GradientButton
+                      size="sm"
+                      variant="outline"
+                      onClick={() => toast.success(`Sent reminder to ${sq.name}`)}
+                    >
+                      <Send className="h-3 w-3" />
+                      Remind
+                    </GradientButton>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </MotionCard>
         </div>
       </MotionItem>
 
@@ -227,15 +247,28 @@ export const BuildPulsePage: React.FC = () => {
         <div className="h-52 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#D4D4D4" />
-              <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#6B6B6B' }} />
-              <YAxis tick={{ fontSize: 12, fill: '#6B6B6B' }} />
-              <Tooltip />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="var(--border-subtle)"
+              />
+              <XAxis
+                dataKey="label"
+                tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <Tooltip content={<ChartTooltip />} />
               <Bar
                 dataKey="activeSquads"
                 name="Active squads"
-                fill="#0A0A0A"
-                radius={[6, 6, 0, 0]}
+                fill="#0891B2"
+                radius={[4, 4, 0, 0]}
                 animationDuration={reduced ? 0 : 500}
               />
             </BarChart>
@@ -247,9 +280,11 @@ export const BuildPulsePage: React.FC = () => {
       <MotionCard interactive={false} className="saas-card space-y-4 p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-serif text-lg font-bold text-[var(--ink)]">Squad heartbeat</h2>
-            <p className="text-[13px] text-[var(--ink-3)]">
-              Click any squad tile to inspect its commit timeline
+            <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
+              Squad Heartbeat
+            </h2>
+            <p className="text-[12.5px] text-[var(--text-muted)]">
+              Select a squad to inspect its repository commit timeline
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -275,27 +310,27 @@ export const BuildPulsePage: React.FC = () => {
         {filteredHeartbeats.length === 0 ? (
           <EmptyState
             title="No matching squads"
-            description="Adjust the heartbeat status filter or search query."
+            description="Adjust the heartbeat status filter or search query to see tracked repositories."
           />
         ) : (
-          <MotionList className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <MotionList className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredHeartbeats.map((sq, idx) => (
               <MotionListItem key={sq.id} index={idx}>
                 <button
                   type="button"
                   onClick={() => setSelectedSquad(sq)}
-                  className="raised w-full p-4 text-left transition hover:-translate-y-0.5"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/40 p-4 text-left transition hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate font-serif text-base font-bold text-[var(--ink)]">
+                      <p className="truncate text-[14.5px] font-semibold text-[var(--text-primary)]">
                         {sq.name}
                       </p>
-                      <p className="truncate font-mono text-[12px] text-[var(--ink-3)]">
+                      <p className="truncate font-mono text-[11.5px] text-[var(--text-muted)]">
                         {sq.repo}
                       </p>
                     </div>
-                    <Chip
+                    <StatusChip
                       label={sq.status}
                       tone={
                         sq.status === 'Active'
@@ -307,11 +342,13 @@ export const BuildPulsePage: React.FC = () => {
                     />
                   </div>
                   <div className="mt-3 flex items-end justify-between">
-                    <div className="text-[12px] text-[var(--ink-2)]">
-                      <span className="font-bold tabular-nums">{sq.commits}</span> commits ·{' '}
-                      <span>{sq.lastActivityLabel}</span>
+                    <div className="text-[12px] text-[var(--text-secondary)]">
+                      <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                        {sq.commits}
+                      </span>{' '}
+                      commits · <span>{sq.lastActivityLabel}</span>
                     </div>
-                    <KpiSparkline data={sq.sparkline} stroke="#0A0A0A" />
+                    <KpiSparkline data={sq.sparkline} stroke="var(--accent-primary)" />
                   </div>
                 </button>
               </MotionListItem>
@@ -328,29 +365,31 @@ export const BuildPulsePage: React.FC = () => {
       >
         {selectedSquad && (
           <div className="space-y-5">
-            <div className="inset flex items-center justify-between p-4">
+            <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/60 p-4">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink-3)]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
                   Status
                 </p>
-                <p className="mt-1 font-serif text-lg font-bold text-[var(--ink)]">
+                <p className="mt-1 text-[17px] font-semibold text-[var(--text-primary)]">
                   {selectedSquad.status} · {selectedSquad.commits} commits
                 </p>
               </div>
-              <Activity className="h-5 w-5 text-[var(--ink)]" />
+              <Activity className="h-5 w-5 text-[var(--accent-primary)]" />
             </div>
 
             <div className="space-y-2.5">
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink-3)]">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
                 Squad Timeline
               </h3>
               {selectedSquad.timeline.map((step) => (
                 <div
                   key={step.label}
-                  className="flex items-center justify-between rounded-xl border border-black/10 p-3 text-[13px] dark:border-white/10"
+                  className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 text-[13px]"
                 >
-                  <span className="font-semibold text-[var(--ink)]">{step.label}</span>
-                  <span className="font-mono text-[12px] text-[var(--ink-3)]">{step.time}</span>
+                  <span className="font-medium text-[var(--text-primary)]">{step.label}</span>
+                  <span className="font-mono text-[12px] text-[var(--text-muted)]">
+                    {step.time}
+                  </span>
                 </div>
               ))}
             </div>
@@ -363,7 +402,7 @@ export const BuildPulsePage: React.FC = () => {
                 navigate('/app/communications');
               }}
             >
-              <Send className="h-4 w-4" />
+              <Send className="h-3.5 w-3.5" />
               Nudge squad
             </GradientButton>
           </div>

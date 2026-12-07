@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import * as Switch from '@radix-ui/react-switch';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -10,6 +11,7 @@ import {
   Linkedin,
   Plus,
   Save,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
@@ -18,6 +20,8 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { GradientButton } from '@/components/ui/GradientButton';
 import { Avatar } from '@/components/ui/Avatar';
 import { Modal } from '@/components/ui/Modal';
+import { Input, Textarea } from '@/components/ui/Input';
+import { StatusChip } from '@/components/ui/StatusChip';
 import { MotionCard, MotionStack } from '@/components/motion';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -30,12 +34,18 @@ const profileSchema = z.object({
   githubUrl: z
     .string()
     .trim()
-    .refine((v) => !v || v.startsWith('http://') || v.startsWith('https://'), 'Must start with https://')
+    .refine(
+      (v) => !v || v.startsWith('http://') || v.startsWith('https://'),
+      'Must start with https://'
+    )
     .optional(),
   linkedinUrl: z
     .string()
     .trim()
-    .refine((v) => !v || v.startsWith('http://') || v.startsWith('https://'), 'Must start with https://')
+    .refine(
+      (v) => !v || v.startsWith('http://') || v.startsWith('https://'),
+      'Must start with https://'
+    )
     .optional(),
 });
 
@@ -44,6 +54,8 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 export const ProfilePage: React.FC = () => {
   const organizer = useAppStore((s) => s.organizer);
   const updateOrganizer = useAppStore((s) => s.updateOrganizer);
+  const reduceAnimations = useAppStore((s) => s.reduceAnimations);
+  const setReduceAnimations = useAppStore((s) => s.setReduceAnimations);
   const [skills, setSkills] = useState<string[]>(organizer.skills ?? []);
   const [skillInput, setSkillInput] = useState('');
   const [saving, setSaving] = useState(false);
@@ -152,13 +164,13 @@ export const ProfilePage: React.FC = () => {
   };
 
   return (
-    <MotionStack className="space-y-6">
+    <MotionStack className="space-y-5">
       <PageHeader
         title="My Profile"
-        subtitle="Manage your public developer & organizer profile, photo, skills, and links."
+        subtitle="Manage your public developer and organizer identity, avatar, technical skills, and social links."
         action={
           savedAt ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F8EE] px-3 py-1 text-[13px] font-semibold text-[#16A34A]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[12.5px] font-semibold text-emerald-700 dark:text-emerald-300">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Saved {savedAt}
             </span>
@@ -166,22 +178,18 @@ export const ProfilePage: React.FC = () => {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 lg:grid-cols-12">
         {/* Photo & Identity Card */}
-        <MotionCard className="saas-card space-y-5 p-6 lg:col-span-4">
+        <MotionCard interactive={false} className="saas-card space-y-5 p-6 lg:col-span-4">
           <div className="flex flex-col items-center text-center">
             <Avatar name={organizer.name} src={organizer.avatarUrl} size="xl" />
-            <h2 className="mt-4 font-heading text-lg font-bold text-[var(--text-primary)]">
+            <h2 className="mt-4 text-[17px] font-semibold text-[var(--text-primary)]">
               {organizer.name}
             </h2>
             <p className="text-[13px] text-[var(--text-muted)]">{organizer.email}</p>
-            <div className="mt-2 flex flex-wrap justify-center gap-1.5">
-              <span className="rounded-full bg-black/5 px-2.5 py-0.5 text-[12px] font-semibold text-[#0A0A0A] dark:bg-white/10 dark:text-white">
-                {organizer.role}
-              </span>
-              <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--text-secondary)]">
-                {organizer.level}
-              </span>
+            <div className="mt-2.5 flex flex-wrap justify-center gap-1.5">
+              <StatusChip label={organizer.role} tone="brand" dot={false} />
+              <StatusChip label={organizer.level} tone="neutral" dot={false} />
             </div>
 
             <input
@@ -199,7 +207,7 @@ export const ProfilePage: React.FC = () => {
                 onClick={() => fileInputRef.current?.click()}
                 className="w-full"
               >
-                <Camera className="h-4 w-4" />
+                <Camera className="h-3.5 w-3.5" />
                 Upload &amp; Crop Photo
               </GradientButton>
               {organizer.avatarUrl && (
@@ -210,9 +218,9 @@ export const ProfilePage: React.FC = () => {
                     updateOrganizer({ avatarUrl: '' });
                     toast.info('Reverted to initials avatar');
                   }}
-                  className="w-full text-[#DC2626]"
+                  className="w-full text-[var(--danger)]"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                   Remove Photo
                 </GradientButton>
               )}
@@ -220,21 +228,21 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           <div className="border-t border-[var(--border-subtle)] pt-4">
-            <label className="mb-2 block text-[13px] font-bold text-[var(--text-primary)]">
+            <label className="mb-2 block text-[12.5px] font-semibold text-[var(--text-primary)]">
               Skills Tags
             </label>
             <div className="flex flex-wrap gap-1.5">
               {skills.map((skill) => (
                 <span
                   key={skill}
-                  className="inline-flex items-center gap-1 rounded-lg bg-black/5 px-2.5 py-1 text-[13px] font-semibold text-[#0A0A0A] dark:bg-white/10 dark:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/20 bg-[var(--accent-soft)] px-2.5 py-1 text-[12px] font-medium text-[var(--accent-primary)]"
                 >
                   {skill}
                   <button
                     type="button"
                     onClick={() => removeSkill(skill)}
                     aria-label={`Remove ${skill}`}
-                    className="rounded p-0.5 hover:bg-black/10 dark:hover:bg-white/15"
+                    className="rounded p-0.5 transition hover:bg-indigo-500/20"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -242,7 +250,7 @@ export const ProfilePage: React.FC = () => {
               ))}
             </div>
             <div className="mt-3 flex gap-2">
-              <input
+              <Input
                 type="text"
                 value={skillInput}
                 onChange={(e) => setSkillInput(e.target.value)}
@@ -253,136 +261,181 @@ export const ProfilePage: React.FC = () => {
                   }
                 }}
                 placeholder="Add skill (e.g. Go, Figma)"
-                className="h-10 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[#FAFAFA] px-3 text-sm text-[var(--text-primary)] dark:bg-white/5"
+                className="h-9 flex-1"
               />
               <GradientButton type="button" size="sm" onClick={addSkill} aria-label="Add skill">
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3.5 w-3.5" />
               </GradientButton>
             </div>
           </div>
         </MotionCard>
 
         {/* Details Form */}
-        <form onSubmit={form.handleSubmit(onSubmit)} className="saas-card space-y-5 p-6 lg:col-span-8">
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="saas-card space-y-5 p-6 lg:col-span-8"
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="prof-name" className="mb-1.5 block text-[13px] font-semibold">
+              <label
+                htmlFor="prof-name"
+                className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]"
+              >
                 Full Name
               </label>
-              <input
-                id="prof-name"
-                {...form.register('name')}
-                className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[#FAFAFA] px-3.5 text-sm dark:bg-white/5"
-              />
+              <Input id="prof-name" {...form.register('name')} />
               {form.formState.errors.name && (
-                <p className="mt-1 text-[13px] text-[#DC2626]">{form.formState.errors.name.message}</p>
+                <p className="mt-1 text-[12px] text-[var(--danger)]">
+                  {form.formState.errors.name.message}
+                </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="prof-email" className="mb-1.5 block text-[13px] font-semibold">
+              <label
+                htmlFor="prof-email"
+                className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]"
+              >
                 Email Address
               </label>
-              <input
-                id="prof-email"
-                type="email"
-                {...form.register('email')}
-                className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[#FAFAFA] px-3.5 text-sm dark:bg-white/5"
-              />
+              <Input id="prof-email" type="email" {...form.register('email')} />
               {form.formState.errors.email && (
-                <p className="mt-1 text-[13px] text-[#DC2626]">{form.formState.errors.email.message}</p>
+                <p className="mt-1 text-[12px] text-[var(--danger)]">
+                  {form.formState.errors.email.message}
+                </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="prof-city" className="mb-1.5 block text-[13px] font-semibold">
+              <label
+                htmlFor="prof-city"
+                className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]"
+              >
                 City / Location
               </label>
-              <input
-                id="prof-city"
-                {...form.register('city')}
-                className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[#FAFAFA] px-3.5 text-sm dark:bg-white/5"
-              />
+              <Input id="prof-city" {...form.register('city')} />
               {form.formState.errors.city && (
-                <p className="mt-1 text-[13px] text-[#DC2626]">{form.formState.errors.city.message}</p>
+                <p className="mt-1 text-[12px] text-[var(--danger)]">
+                  {form.formState.errors.city.message}
+                </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="prof-college" className="mb-1.5 block text-[13px] font-semibold">
+              <label
+                htmlFor="prof-college"
+                className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]"
+              >
                 College / Organization
               </label>
-              <input
-                id="prof-college"
-                {...form.register('college')}
-                placeholder="e.g. IIIT Hyderabad"
-                className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[#FAFAFA] px-3.5 text-sm dark:bg-white/5"
-              />
+              <Input id="prof-college" {...form.register('college')} placeholder="e.g. IIIT Hyderabad" />
             </div>
           </div>
 
           <div>
-            <label htmlFor="prof-bio" className="mb-1.5 block text-[13px] font-semibold">
+            <label
+              htmlFor="prof-bio"
+              className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]"
+            >
               Bio
             </label>
-            <textarea
+            <Textarea
               id="prof-bio"
               rows={3}
               {...form.register('bio')}
               placeholder="Tell developers and co-organizers what you build..."
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[#FAFAFA] p-3.5 text-sm dark:bg-white/5"
             />
             {form.formState.errors.bio && (
-              <p className="mt-1 text-[13px] text-[#DC2626]">{form.formState.errors.bio.message}</p>
+              <p className="mt-1 text-[12px] text-[var(--danger)]">
+                {form.formState.errors.bio.message}
+              </p>
             )}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="prof-github" className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold">
-                <Github className="h-3.5 w-3.5" />
+              <label
+                htmlFor="prof-github"
+                className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--text-primary)]"
+              >
+                <Github className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                 GitHub URL
               </label>
-              <input
+              <Input
                 id="prof-github"
                 {...form.register('githubUrl')}
                 placeholder="https://github.com/username"
-                className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[#FAFAFA] px-3.5 text-sm dark:bg-white/5"
               />
               {form.formState.errors.githubUrl && (
-                <p className="mt-1 text-[13px] text-[#DC2626]">{form.formState.errors.githubUrl.message}</p>
+                <p className="mt-1 text-[12px] text-[var(--danger)]">
+                  {form.formState.errors.githubUrl.message}
+                </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="prof-linkedin" className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold">
-                <Linkedin className="h-3.5 w-3.5" />
+              <label
+                htmlFor="prof-linkedin"
+                className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--text-primary)]"
+              >
+                <Linkedin className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                 LinkedIn URL
               </label>
-              <input
+              <Input
                 id="prof-linkedin"
                 {...form.register('linkedinUrl')}
                 placeholder="https://linkedin.com/in/username"
-                className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[#FAFAFA] px-3.5 text-sm dark:bg-white/5"
               />
               {form.formState.errors.linkedinUrl && (
-                <p className="mt-1 text-[13px] text-[#DC2626]">{form.formState.errors.linkedinUrl.message}</p>
+                <p className="mt-1 text-[12px] text-[var(--danger)]">
+                  {form.formState.errors.linkedinUrl.message}
+                </p>
               )}
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-4">
-            <span className="flex items-center gap-1.5 text-[13px] text-[var(--text-muted)]">
-              <Globe className="h-4 w-4" />
-              Persisted locally in your workspace store
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
+            <span className="flex items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]">
+              <Globe className="h-3.5 w-3.5" />
+              Saved automatically in your local workspace store
             </span>
             <GradientButton type="submit" loading={saving}>
-              <Save className="h-4 w-4" />
+              <Save className="h-3.5 w-3.5" />
               Save Profile
             </GradientButton>
           </div>
         </form>
       </div>
+
+      {/* Accessibility Preferences */}
+      <MotionCard interactive={false} className="saas-card p-6">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--accent-primary)]">
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <div>
+              <h3 className="text-[14.5px] font-semibold text-[var(--text-primary)]">
+                Reduce animations
+              </h3>
+              <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--text-muted)]">
+                Collapse zoom and slide transitions into subtle opacity fades across the dashboard.
+              </p>
+            </div>
+          </div>
+          <Switch.Root
+            aria-label="Reduce animations"
+            checked={reduceAnimations}
+            onCheckedChange={(chk) => {
+              setReduceAnimations(chk);
+              toast.success(chk ? 'Reduced animations enabled' : 'Full motion transitions enabled');
+            }}
+            className="relative h-6 w-11 shrink-0 cursor-pointer rounded-full bg-[var(--border-strong)] transition-colors data-[state=checked]:bg-[var(--accent-primary)]"
+          >
+            <Switch.Thumb className="block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-5" />
+          </Switch.Root>
+        </div>
+      </MotionCard>
 
       {/* Photo Crop Modal */}
       <Modal
@@ -396,7 +449,7 @@ export const ProfilePage: React.FC = () => {
       >
         {cropSrc && (
           <div className="space-y-4">
-            <div className="mx-auto h-48 w-48 overflow-hidden rounded-full border border-[var(--border-subtle)] bg-zinc-100">
+            <div className="mx-auto h-48 w-48 overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--surface-2)]">
               <img
                 src={cropSrc}
                 alt="Crop preview"
@@ -405,7 +458,7 @@ export const ProfilePage: React.FC = () => {
               />
             </div>
             <div>
-              <label htmlFor="crop-zoom" className="mb-1 block text-[13px] font-semibold">
+              <label htmlFor="crop-zoom" className="mb-1 block text-[12.5px] font-medium">
                 Zoom ({cropZoom.toFixed(1)}x)
               </label>
               <input
@@ -416,7 +469,7 @@ export const ProfilePage: React.FC = () => {
                 step={0.1}
                 value={cropZoom}
                 onChange={(e) => setCropZoom(Number(e.target.value))}
-                className="w-full"
+                className="w-full accent-[var(--accent-primary)]"
               />
             </div>
             <div className="flex justify-end gap-2">

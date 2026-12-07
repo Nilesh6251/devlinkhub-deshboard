@@ -211,7 +211,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
     setAuthError(null);
     setIsSubmitting(true);
 
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 360));
 
     if (mode === 'forgot') {
       setIsSubmitting(false);
@@ -265,387 +265,383 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#FAFAFA] text-[#0A0A0A]">
-      {/* Centered Header + Auth Column */}
-      <div className="mx-auto flex w-full max-w-[468px] flex-1 flex-col justify-center px-5 py-10 sm:px-6">
+    <div className="flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#F6F7F9] text-[#0F172A]">
+      <div className="mx-auto flex w-full max-w-[448px] flex-1 flex-col justify-center px-5 py-10 sm:px-6">
         <header className="mb-7 flex justify-center">
           <Link
             to="/"
             aria-label="DevLinkHub Home"
-            className="inline-flex rounded-2xl p-1 transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
+            className="inline-flex rounded-xl p-1 transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
           >
-            <DevLinkLogo sizeClass="h-14" />
+            <DevLinkLogo surface="light-wordmark" sizeClass="h-11" />
           </Link>
         </header>
 
         <main className="w-full">
           <MotionPage key={mode} className="w-full">
             <m.div
-                key={shakeKey}
-                animate={
-                  shakeKey > 0 && !shouldReduceMotion
-                    ? { x: [0, -8, 8, -6, 6, -3, 3, 0] }
-                    : undefined
-                }
-                transition={{ duration: 0.35 }}
-                className="mx-auto w-full rounded-2xl border border-black/[0.08] bg-white p-6 shadow-[0_14px_38px_-14px_rgba(10,10,10,0.09)] sm:p-8"
-              >
-            <div className="mb-6 text-center">
-              <h1 className="font-heading text-[32px] font-extrabold leading-[1.12] tracking-tight text-[#0A0A0A] sm:text-[34px]">
-                {mode === 'login'
-                  ? 'Welcome back'
-                  : mode === 'signup'
-                    ? 'Create your account'
-                    : mode === 'forgot'
-                      ? 'Reset password'
-                      : 'Check your inbox'}
-              </h1>
-              <p className="mt-2 text-[16px] leading-[1.45] text-[#3F4558]">
-                {mode === 'login'
-                  ? 'Sign in to join hackathons, match squads, or run your event.'
-                  : mode === 'signup'
-                    ? signupRole === 'organizer'
-                      ? 'Launch your DevLinkHub organizer workspace and run your event end to end.'
-                      : 'Join DevLinkHub free as a developer or launch an organizer workspace.'
-                    : mode === 'forgot'
-                      ? 'Enter your email address and we will send reset instructions.'
-                      : 'We sent a verification link to your inbox. Continue below once verified.'}
-              </p>
-            </div>
-
-            {/* Social Login Buttons */}
-            {(mode === 'login' || mode === 'signup') && (
-              <>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handleOAuth('Google')}
-                    className="inline-flex h-11 min-w-0 items-center justify-center gap-2.5 rounded-[12px] border border-black/12 bg-white px-4 text-[14px] font-semibold text-[#0A0A0A] transition-all hover:border-black/30 hover:bg-[#F5F5F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
-                  >
-                    <GoogleIcon />
-                    <span className="truncate">Google</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleOAuth('GitHub')}
-                    className="inline-flex h-11 min-w-0 items-center justify-center gap-2.5 rounded-[12px] border border-black/12 bg-white px-4 text-[14px] font-semibold text-[#0A0A0A] transition-all hover:border-black/30 hover:bg-[#F5F5F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
-                  >
-                    <Github
-                      aria-hidden="true"
-                      width={20}
-                      height={20}
-                      className="block h-5 w-5 shrink-0 flex-none text-[#0A0A0A]"
-                    />
-                    <span className="truncate">GitHub</span>
-                  </button>
-                </div>
-
-                <div className="my-6 flex items-center">
-                  <div className="h-px flex-1 bg-[#E8EAF2]" />
-                  <span className="px-3 text-[13px] font-medium text-[#4B5568]">
-                    or continue with email
-                  </span>
-                  <div className="h-px flex-1 bg-[#E8EAF2]" />
-                </div>
-              </>
-            )}
-
-            {/* Accessible Error Region */}
-            <div aria-live="polite">
-              {authError && (
-                <div
-                  role="alert"
-                  className="mb-5 flex items-start gap-2.5 rounded-[12px] border border-[#DC2626]/35 bg-[#FDECEC] px-3.5 py-3 text-[13px] font-medium text-[#DC2626]"
-                >
-                  <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{authError}</span>
-                </div>
-              )}
-            </div>
-
-            <form
-              onSubmit={form.handleSubmit(onSubmit, onInvalid)}
-              noValidate
-              className="space-y-5"
+              key={shakeKey}
+              animate={
+                shakeKey > 0 && !shouldReduceMotion
+                  ? { x: [0, -8, 8, -6, 6, -3, 3, 0] }
+                  : undefined
+              }
+              transition={{ duration: 0.35 }}
+              className="mx-auto w-full rounded-2xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_14px_34px_-12px_rgba(15,23,42,0.09)] sm:p-8"
             >
-              {mode === 'signup' && (
-                <div>
-                  <label
-                    htmlFor="auth-name"
-                    className="mb-1.5 block text-[14px] font-semibold text-[#0A0A0A]"
-                  >
-                    Full name
-                  </label>
-                  <div className="relative">
-                    <User
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#6B7289]"
-                    />
-                    <Input
-                      id="auth-name"
-                      type="text"
-                      autoComplete="name"
-                      placeholder="Enter your full name"
-                      aria-invalid={Boolean(form.formState.errors.name)}
-                      aria-describedby={form.formState.errors.name ? 'auth-name-err' : undefined}
-                      {...form.register('name')}
-                      className={cn(
-                        'h-12 pl-11 pr-3.5 text-[15px] dark:border-black/12 dark:bg-white dark:text-[#0A0A0A] dark:focus:border-[#0A0A0A] dark:focus:ring-black/10',
-                        form.formState.errors.name &&
-                          'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
-                      )}
-                    />
-                  </div>
-                  {form.formState.errors.name && (
-                    <p
-                      id="auth-name-err"
-                      className="mt-1.5 flex items-center gap-1.5 text-[13px] text-[#DC2626]"
-                    >
-                      <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                      <span>{form.formState.errors.name.message}</span>
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {mode !== 'verify' && (
-                <div>
-                  <label
-                    htmlFor="auth-email"
-                    className="mb-1.5 block text-[14px] font-semibold text-[#0A0A0A]"
-                  >
-                    Email address
-                  </label>
-                  <div className="relative">
-                    <Mail
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#6B7289]"
-                    />
-                    <Input
-                      id="auth-email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      placeholder="you@domain.com"
-                      aria-invalid={Boolean(form.formState.errors.email)}
-                      aria-describedby={form.formState.errors.email ? 'auth-email-err' : undefined}
-                      {...emailRegister}
-                      ref={(el) => {
-                        emailRegister.ref(el);
-                        emailInputRef.current = el;
-                      }}
-                      className={cn(
-                        'h-12 pl-11 pr-10 text-[15px] dark:border-black/12 dark:bg-white dark:text-[#0A0A0A] dark:focus:border-[#0A0A0A] dark:focus:ring-black/10',
-                        form.formState.errors.email &&
-                          'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
-                      )}
-                    />
-                    {emailLooksValid && (
-                      <Check
-                        aria-label="Email format valid"
-                        className="pointer-events-none absolute right-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#16A34A]"
-                      />
-                    )}
-                  </div>
-                  {form.formState.errors.email && (
-                    <p
-                      id="auth-email-err"
-                      className="mt-1.5 flex items-center gap-1.5 text-[13px] text-[#DC2626]"
-                    >
-                      <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                      <span>{form.formState.errors.email.message}</span>
-                    </p>
-                  )}
-                </div>
-              )}
+              <div className="mb-6 text-center">
+                <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.025em] text-slate-900 sm:text-[28px]">
+                  {mode === 'login'
+                    ? 'Welcome back'
+                    : mode === 'signup'
+                      ? 'Create your account'
+                      : mode === 'forgot'
+                        ? 'Reset password'
+                        : 'Check your inbox'}
+                </h1>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-slate-600">
+                  {mode === 'login'
+                    ? 'Sign in to join hackathons, match squads, or run your event.'
+                    : mode === 'signup'
+                      ? signupRole === 'organizer'
+                        ? 'Launch your DevLinkHub organizer workspace and run your event end to end.'
+                        : 'Join DevLinkHub free as a developer or launch an organizer workspace.'
+                      : mode === 'forgot'
+                        ? 'Enter your email address and we will send reset instructions.'
+                        : 'We sent a verification link to your inbox. Continue below once verified.'}
+                </p>
+              </div>
 
               {(mode === 'login' || mode === 'signup') && (
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label
-                      htmlFor="auth-password"
-                      className="text-[14px] font-semibold text-[#0A0A0A]"
-                    >
-                      Password
-                    </label>
-                    {mode === 'login' && (
-                      <Link
-                        to="/forgot-password"
-                        className="rounded text-[13px] font-semibold text-[#3A3A3A] hover:text-[#0A0A0A] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
-                      >
-                        Forgot password?
-                      </Link>
-                    )}
-                  </div>
-
-                  <div className="relative">
-                    <Lock
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#6B7289]"
-                    />
-                    <Input
-                      id="auth-password"
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                      placeholder="Minimum 6 characters"
-                      aria-invalid={Boolean(form.formState.errors.password)}
-                      aria-describedby={
-                        form.formState.errors.password ? 'auth-password-err' : undefined
-                      }
-                      onKeyDown={handleCapsLockCheck}
-                      onKeyUp={handleCapsLockCheck}
-                      {...form.register('password')}
-                      className={cn(
-                        'h-12 pl-11 pr-12 text-[15px] dark:border-black/12 dark:bg-white dark:text-[#0A0A0A] dark:focus:border-[#0A0A0A] dark:focus:ring-black/10',
-                        form.formState.errors.password &&
-                          'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
-                      )}
-                    />
+                <>
+                  <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#6B7289] transition-colors hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+                      onClick={() => handleOAuth('Google')}
+                      className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-[13.5px] font-medium text-slate-900 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                     >
-                      {showPassword ? (
-                        <EyeOff aria-hidden="true" className="h-4.5 w-4.5" />
-                      ) : (
-                        <Eye aria-hidden="true" className="h-4.5 w-4.5" />
-                      )}
+                      <GoogleIcon />
+                      <span className="truncate">Google</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOAuth('GitHub')}
+                      className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-[13.5px] font-medium text-slate-900 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                    >
+                      <Github
+                        aria-hidden="true"
+                        width={20}
+                        height={20}
+                        className="block h-5 w-5 shrink-0 flex-none text-slate-900"
+                      />
+                      <span className="truncate">GitHub</span>
                     </button>
                   </div>
 
-                  {capsLockOn && (
-                    <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-[#FEF3E2] px-2.5 py-1 text-[13px] font-semibold text-[#D97706]">
-                      <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" />
-                      Caps Lock is on
+                  <div className="my-5 flex items-center">
+                    <div className="h-px flex-1 bg-slate-200" />
+                    <span className="px-3 text-[12px] font-medium text-slate-500">
+                      or continue with email
                     </span>
-                  )}
-
-                  {form.formState.errors.password && (
-                    <p
-                      id="auth-password-err"
-                      className="mt-1.5 flex items-center gap-1.5 text-[13px] text-[#DC2626]"
-                    >
-                      <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                      <span>{form.formState.errors.password.message}</span>
-                    </p>
-                  )}
-                </div>
+                    <div className="h-px flex-1 bg-slate-200" />
+                  </div>
+                </>
               )}
 
-              {mode === 'login' && (
-                <label className="flex w-fit cursor-pointer items-center gap-2.5 select-none">
-                  <input
-                    type="checkbox"
-                    {...form.register('rememberMe')}
-                    className="peer sr-only"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'inline-flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#0A0A0A] peer-focus-visible:ring-offset-2',
-                      rememberMe
-                        ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
-                        : 'border-black/25 bg-white text-transparent'
-                    )}
+              <div aria-live="polite">
+                {authError && (
+                  <div
+                    role="alert"
+                    className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-50 px-3.5 py-2.5 text-[13px] font-medium text-rose-700"
                   >
-                    <Check className="h-3 w-3 stroke-[3]" />
-                  </span>
-                  <span className="text-[14px] text-[#0A0A0A]">Keep me signed in</span>
-                </label>
-              )}
-
-              {mode === 'verify' && (
-                <div className="flex items-center gap-3 rounded-[12px] border border-black/10 bg-[#F5F5F4] p-4 text-sm font-medium text-[#0A0A0A]">
-                  <Mail aria-hidden="true" className="h-5 w-5 shrink-0 text-[#0A0A0A]" />
-                  <span>Click below once verified to launch your workspace onboarding.</span>
-                </div>
-              )}
-
-              <div className="space-y-3 pt-1">
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className={cn(
-                    'group inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] px-5 text-[15px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2',
-                    isSubmitting
-                      ? 'cursor-not-allowed bg-[#EAEAE8] text-[#6B6B6B]'
-                      : 'bg-gradient-to-b from-[#2A2A2C] to-[#0A0A0A] text-white shadow-[0_8px_20px_rgba(10,10,10,0.18)] hover:-translate-y-px hover:brightness-110'
-                  )}
-                >
-                  {isSubmitting && (
-                    <Loader2 aria-hidden="true" className="h-4.5 w-4.5 animate-spin" />
-                  )}
-                  <span>
-                    {mode === 'login'
-                      ? isSubmitting
-                        ? 'Logging in...'
-                        : 'Log in'
-                      : mode === 'signup'
-                        ? 'Create account'
-                        : mode === 'forgot'
-                          ? 'Send reset link'
-                          : 'Continue to onboarding'}
-                  </span>
-                  {!isSubmitting && (
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                    />
-                  )}
-                </button>
-
-                {mode === 'login' && (
-                  <button
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={handleDemoLogin}
-                    className="inline-flex h-10 w-full items-center justify-center rounded-[12px] text-[14px] font-semibold text-[#3A3A3A] transition-colors hover:bg-[#F5F5F4] hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
-                  >
-                    Use demo account (no credentials needed)
-                  </button>
+                    <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{authError}</span>
+                  </div>
                 )}
               </div>
-            </form>
 
-            <p className="mt-6 text-center text-[14px] text-[#52525B]">
-              {mode === 'login' ? (
-                <>
-                  New to DevLinkHub?{' '}
-                  <Link
-                    to="/signup"
-                    className="font-semibold text-[#0A0A0A] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+              <form
+                onSubmit={form.handleSubmit(onSubmit, onInvalid)}
+                noValidate
+                className="space-y-4"
+              >
+                {mode === 'signup' && (
+                  <div>
+                    <label
+                      htmlFor="auth-name"
+                      className="mb-1.5 block text-[13px] font-medium text-slate-800"
+                    >
+                      Full name
+                    </label>
+                    <div className="relative">
+                      <User
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      />
+                      <Input
+                        id="auth-name"
+                        type="text"
+                        autoComplete="name"
+                        placeholder="Enter your full name"
+                        aria-invalid={Boolean(form.formState.errors.name)}
+                        aria-describedby={form.formState.errors.name ? 'auth-name-err' : undefined}
+                        {...form.register('name')}
+                        className={cn(
+                          'h-11 rounded-xl border-slate-200 bg-white pl-10 pr-3.5 text-[14px] text-slate-900 focus:border-indigo-600 focus:ring-indigo-600/15',
+                          form.formState.errors.name &&
+                            'border-rose-500 focus:border-rose-500 focus:ring-rose-500/15'
+                        )}
+                      />
+                    </div>
+                    {form.formState.errors.name && (
+                      <p
+                        id="auth-name-err"
+                        className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-rose-600"
+                      >
+                        <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                        <span>{form.formState.errors.name.message}</span>
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {mode !== 'verify' && (
+                  <div>
+                    <label
+                      htmlFor="auth-email"
+                      className="mb-1.5 block text-[13px] font-medium text-slate-800"
+                    >
+                      Email address
+                    </label>
+                    <div className="relative">
+                      <Mail
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      />
+                      <Input
+                        id="auth-email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        placeholder="you@domain.com"
+                        aria-invalid={Boolean(form.formState.errors.email)}
+                        aria-describedby={form.formState.errors.email ? 'auth-email-err' : undefined}
+                        {...emailRegister}
+                        ref={(el) => {
+                          emailRegister.ref(el);
+                          emailInputRef.current = el;
+                        }}
+                        className={cn(
+                          'h-11 rounded-xl border-slate-200 bg-white pl-10 pr-9 text-[14px] text-slate-900 focus:border-indigo-600 focus:ring-indigo-600/15',
+                          form.formState.errors.email &&
+                            'border-rose-500 focus:border-rose-500 focus:ring-rose-500/15'
+                        )}
+                      />
+                      {emailLooksValid && (
+                        <Check
+                          aria-label="Email format valid"
+                          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-600"
+                        />
+                      )}
+                    </div>
+                    {form.formState.errors.email && (
+                      <p
+                        id="auth-email-err"
+                        className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-rose-600"
+                      >
+                        <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                        <span>{form.formState.errors.email.message}</span>
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {(mode === 'login' || mode === 'signup') && (
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <label
+                        htmlFor="auth-password"
+                        className="text-[13px] font-medium text-slate-800"
+                      >
+                        Password
+                      </label>
+                      {mode === 'login' && (
+                        <Link
+                          to="/forgot-password"
+                          className="rounded text-[12.5px] font-medium text-indigo-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                        >
+                          Forgot password?
+                        </Link>
+                      )}
+                    </div>
+
+                    <div className="relative">
+                      <Lock
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      />
+                      <Input
+                        id="auth-password"
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                        placeholder="Minimum 6 characters"
+                        aria-invalid={Boolean(form.formState.errors.password)}
+                        aria-describedby={
+                          form.formState.errors.password ? 'auth-password-err' : undefined
+                        }
+                        onKeyDown={handleCapsLockCheck}
+                        onKeyUp={handleCapsLockCheck}
+                        {...form.register('password')}
+                        className={cn(
+                          'h-11 rounded-xl border-slate-200 bg-white pl-10 pr-11 text-[14px] text-slate-900 focus:border-indigo-600 focus:ring-indigo-600/15',
+                          form.formState.errors.password &&
+                            'border-rose-500 focus:border-rose-500 focus:ring-rose-500/15'
+                        )}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                      >
+                        {showPassword ? (
+                          <EyeOff aria-hidden="true" className="h-4 w-4" />
+                        ) : (
+                          <Eye aria-hidden="true" className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+
+                    {capsLockOn && (
+                      <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2.5 py-1 text-[12px] font-medium text-amber-700">
+                        <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" />
+                        Caps Lock is on
+                      </span>
+                    )}
+
+                    {form.formState.errors.password && (
+                      <p
+                        id="auth-password-err"
+                        className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-rose-600"
+                      >
+                        <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                        <span>{form.formState.errors.password.message}</span>
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {mode === 'login' && (
+                  <label className="flex w-fit cursor-pointer items-center gap-2.5 select-none">
+                    <input
+                      type="checkbox"
+                      {...form.register('rememberMe')}
+                      className="peer sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'inline-flex h-4 w-4 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-600 peer-focus-visible:ring-offset-2',
+                        rememberMe
+                          ? 'border-indigo-600 bg-indigo-600 text-white'
+                          : 'border-slate-300 bg-white text-transparent'
+                      )}
+                    >
+                      <Check className="h-3 w-3 stroke-[3]" />
+                    </span>
+                    <span className="text-[13px] text-slate-700">Keep me signed in</span>
+                  </label>
+                )}
+
+                {mode === 'verify' && (
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-[13.5px] font-medium text-slate-800">
+                    <Mail aria-hidden="true" className="h-4.5 w-4.5 shrink-0 text-indigo-600" />
+                    <span>Click below once verified to launch your workspace onboarding.</span>
+                  </div>
+                )}
+
+                <div className="space-y-2.5 pt-1">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className={cn(
+                      'group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-5 text-[14px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2',
+                      isSubmitting
+                        ? 'cursor-not-allowed bg-slate-200 text-slate-500'
+                        : 'bg-[#0F172A] text-white shadow-sm hover:bg-slate-800'
+                    )}
                   >
-                    Create an account
-                  </Link>
-                </>
-              ) : (
-                <>
-                  Already have an account?{' '}
-                  <Link
-                    to="/login"
-                    className="font-semibold text-[#0A0A0A] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
-                  >
-                    Log in
-                  </Link>
-                </>
-              )}
-            </p>
+                    {isSubmitting && (
+                      <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                    )}
+                    <span>
+                      {mode === 'login'
+                        ? isSubmitting
+                          ? 'Logging in...'
+                          : 'Log in'
+                        : mode === 'signup'
+                          ? 'Create account'
+                          : mode === 'forgot'
+                            ? 'Send reset link'
+                            : 'Continue to onboarding'}
+                    </span>
+                    {!isSubmitting && (
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                      />
+                    )}
+                  </button>
+
+                  {mode === 'login' && (
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={handleDemoLogin}
+                      className="inline-flex h-9 w-full items-center justify-center rounded-xl text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    >
+                      Use demo account (no credentials needed)
+                    </button>
+                  )}
+                </div>
+              </form>
+
+              <p className="mt-6 text-center text-[13px] text-slate-600">
+                {mode === 'login' ? (
+                  <>
+                    New to DevLinkHub?{' '}
+                    <Link
+                      to="/signup"
+                      className="font-semibold text-indigo-600 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    >
+                      Create an account
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    Already have an account?{' '}
+                    <Link
+                      to="/login"
+                      className="font-semibold text-indigo-600 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    >
+                      Log in
+                    </Link>
+                  </>
+                )}
+              </p>
             </m.div>
           </MotionPage>
         </main>
       </div>
 
-      {/* Pinned Footer */}
-      <footer className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-3 px-6 pb-8 text-[13px] font-medium text-[#52525B] lg:px-10">
+      <footer className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-3 px-6 pb-8 text-[12.5px] font-medium text-slate-500 lg:px-10">
         <span>© 2026 DevLinkHub</span>
         <div className="flex items-center gap-5">
-          <Link to="/privacy" className="hover:underline">
+          <Link to="/privacy" className="hover:text-slate-900 hover:underline">
             Privacy
           </Link>
-          <Link to="/terms" className="hover:underline">
+          <Link to="/terms" className="hover:text-slate-900 hover:underline">
             Terms
           </Link>
         </div>

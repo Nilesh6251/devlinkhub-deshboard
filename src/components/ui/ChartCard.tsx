@@ -28,28 +28,25 @@ export const ChartCard: React.FC<ChartCardProps> = React.memo(
     error,
     onRetry,
     empty,
-    emptyMessage = 'No records match the current filters.',
+    emptyMessage = 'Nothing to chart here yet for the selected filters.',
     children,
     className,
   }) => {
     return (
       <MotionCard
         interactive={false}
-        className={cn(
-          'data-card p-4 shadow-card-light dark:shadow-card-dark',
-          className
-        )}
+        className={cn('data-card p-4 sm:p-5', className)}
       >
-        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-heading text-[14.5px] font-bold text-[var(--text-primary)]">
+        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
               {title}
             </h2>
             {subtitle && (
-              <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">{subtitle}</p>
+              <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">{subtitle}</p>
             )}
           </div>
-          {toolbar && <div className="flex flex-wrap items-center gap-1.5">{toolbar}</div>}
+          {toolbar && <div className="flex shrink-0 flex-wrap items-center gap-1.5">{toolbar}</div>}
         </div>
 
         {loading ? (
@@ -57,7 +54,7 @@ export const ChartCard: React.FC<ChartCardProps> = React.memo(
         ) : error ? (
           <ErrorState message={error} onRetry={onRetry} />
         ) : empty ? (
-          <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-[var(--border-subtle)] text-sm text-[var(--text-muted)]">
+          <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-2)]/40 px-4 text-center text-[13px] text-[var(--text-muted)]">
             {emptyMessage}
           </div>
         ) : (

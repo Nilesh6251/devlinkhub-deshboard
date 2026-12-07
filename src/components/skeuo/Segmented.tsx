@@ -21,7 +21,10 @@ export function Segmented<T extends string>({
   return (
     <div
       role="tablist"
-      className={cn('inset inline-flex flex-wrap items-center gap-1 p-1', className)}
+      className={cn(
+        'inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] p-1',
+        className
+      )}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -33,10 +36,10 @@ export function Segmented<T extends string>({
             aria-selected={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'min-h-[34px] rounded-[10px] px-3 text-[13px] font-semibold transition',
+              'min-h-[30px] rounded-lg px-3 text-[12.5px] font-medium transition',
               active
-                ? 'raised text-[var(--ink)]'
-                : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
+                ? 'border border-[var(--border-subtle)] bg-[var(--surface-card)] font-semibold text-[var(--text-primary)] shadow-sm'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             )}
           >
             {opt.label}

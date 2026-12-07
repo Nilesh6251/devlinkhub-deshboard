@@ -5,7 +5,23 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
 import path from 'path';
 
+const NGROK_ALLOWED_HOSTS = [
+  '.ngrok-free.app',
+  '.ngrok-free.dev',
+  '.ngrok.app',
+  '.ngrok.dev',
+  '.ngrok.io',
+];
+
 export default defineConfig({
+  server: {
+    host: true,
+    allowedHosts: NGROK_ALLOWED_HOSTS,
+  },
+  preview: {
+    host: true,
+    allowedHosts: NGROK_ALLOWED_HOSTS,
+  },
   plugins: [
     react(),
     viteCompression({ algorithm: 'gzip', ext: '.gz', threshold: 1024 }),

@@ -17,9 +17,9 @@ export const TooltipText: React.FC<TooltipTextProps> = ({ text, className }) => 
         </Tooltip.Trigger>
         <Tooltip.Portal>
           <Tooltip.Content sideOffset={6} asChild>
-            <MotionTooltip className="z-50 max-w-xs rounded-xl border border-white/10 bg-[#070B1F] px-3 py-1.5 text-[13px] font-medium text-white shadow-xl">
+            <MotionTooltip className="z-50 max-w-xs rounded-lg border border-white/10 bg-[#0B1120] px-2.5 py-1.5 text-[12px] font-medium text-slate-100 shadow-xl">
               {text}
-              <Tooltip.Arrow className="fill-[#070B1F]" />
+              <Tooltip.Arrow className="fill-[#0B1120]" />
             </MotionTooltip>
           </Tooltip.Content>
         </Tooltip.Portal>

@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { GradientButton } from '@/components/ui/GradientButton';
 import { Avatar } from '@/components/ui/Avatar';
 import { Modal } from '@/components/ui/Modal';
+import { Input } from '@/components/ui/Input';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MotionCard, MotionList, MotionListItem, MotionStack, MotionTabs } from '@/components/motion';
@@ -20,10 +21,10 @@ import { cn } from '@/lib/utils';
 type MentorTab = 'mentors' | 'slots' | 'requests';
 
 const mentorSchema = z.object({
-  name: z.string().min(2),
-  email: z.string().email(),
-  organization: z.string().min(2),
-  expertise: z.string().min(2),
+  name: z.string().min(2, 'Full name is required'),
+  email: z.string().email('Enter a valid email address'),
+  organization: z.string().min(2, 'Organization is required'),
+  expertise: z.string().min(2, 'Enter at least one skill area'),
 });
 
 export const MentorManagementPage: React.FC = () => {
@@ -65,14 +66,13 @@ export const MentorManagementPage: React.FC = () => {
   };
 
   return (
-    <MotionStack className="space-y-6">
+    <MotionStack className="space-y-5">
       <PageHeader
         title="Mentor Hub"
         subtitle="Curate technical mentors, manage IST office-hour calendar slots, and approve session requests."
-        nextStep="Approve pending squad office-hour requests."
         action={
           <GradientButton onClick={() => setAddOpen(true)}>
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             Add Mentor
           </GradientButton>
         }
@@ -91,9 +91,9 @@ export const MentorManagementPage: React.FC = () => {
         {activeTab === 'mentors' &&
           (mentors.length === 0 ? (
             <EmptyState
-              title="No mentors yet"
+              title="No mentors added yet"
               description="Onboard engineers and product mentors to host 1:1 hackathon office hours."
-              icon={<Users className="h-8 w-8 text-zinc-800" />}
+              icon={<Users className="h-5 w-5" />}
               action={
                 <GradientButton onClick={() => setAddOpen(true)}>
                   Add your first mentor
@@ -104,30 +104,29 @@ export const MentorManagementPage: React.FC = () => {
             <MotionList className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {mentors.map((m, idx) => (
                 <MotionListItem key={m.id} index={idx}>
-                  <MotionCard
-                    hoverable
-                    className="data-card p-5 shadow-card-light dark:shadow-card-dark"
-                  >
+                  <MotionCard hoverable className="data-card p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
                         <Avatar name={m.name} size="md" />
                         <div>
-                          <p className="font-heading text-sm font-bold">{m.name}</p>
-                          <p className="text-[13px] text-[var(--text-muted)]">{m.organization}</p>
+                          <p className="text-[14px] font-semibold text-[var(--text-primary)]">
+                            {m.name}
+                          </p>
+                          <p className="text-[12.5px] text-[var(--text-muted)]">{m.organization}</p>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/12 px-2 py-1 text-[13px] font-bold text-amber-700 dark:text-amber-300">
-                        <Star className="h-3.5 w-3.5 fill-current" />
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[12px] font-semibold text-amber-700 dark:text-amber-300">
+                        <Star className="h-3 w-3 fill-current" />
                         {m.rating}
                       </span>
                     </div>
-                    <div className="mt-3 flex items-center justify-between text-[13px] text-[var(--text-muted)]">
+                    <div className="mt-3 flex items-center justify-between text-[12.5px] text-[var(--text-secondary)]">
                       <span className="truncate">{m.email}</span>
                       <CopyButton value={m.email} />
                     </div>
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {m.expertise.map((ex) => (
-                        <StatusChip key={ex} label={ex} tone="brand" />
+                        <StatusChip key={ex} label={ex} tone="brand" dot={false} />
                       ))}
                     </div>
                   </MotionCard>
@@ -137,11 +136,13 @@ export const MentorManagementPage: React.FC = () => {
           ))}
 
         {activeTab === 'slots' && (
-          <MotionCard interactive={false} className="data-card p-5 shadow-card-light dark:shadow-card-dark">
+          <MotionCard interactive={false} className="data-card p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <p className="font-heading text-base font-bold">Weekly Office Hours Grid</p>
-              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-zinc-950 dark:text-zinc-600">
-                <Calendar className="h-4 w-4" />
+              <p className="text-[15px] font-semibold text-[var(--text-primary)]">
+                Weekly Office Hours Grid
+              </p>
+              <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--text-secondary)]">
+                <Calendar className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                 Timezone: Asia/Kolkata (IST)
               </span>
             </div>
@@ -152,16 +153,18 @@ export const MentorManagementPage: React.FC = () => {
                     type="button"
                     onClick={() => toggleSlotStatus(slot.id)}
                     className={cn(
-                      'w-full rounded-2xl border p-4 text-left transition',
+                      'w-full rounded-xl border p-4 text-left transition',
                       slot.status === 'Free'
-                        ? 'border-emerald-500/35 bg-emerald-500/[0.06]'
+                        ? 'border-emerald-500/25 bg-emerald-500/[0.06] hover:border-emerald-500/45'
                         : slot.status === 'Booked'
-                          ? 'border-zinc-800/40 bg-zinc-800/[0.08]'
-                          : 'border-[var(--border-subtle)] bg-[var(--surface-2)]/50'
+                          ? 'border-[var(--accent-primary)]/30 bg-[var(--accent-soft)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--surface-2)]/50 hover:border-[var(--border-hover)]'
                     )}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-heading text-sm font-bold">{slot.day}</span>
+                      <span className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+                        {slot.day}
+                      </span>
                       <StatusChip
                         label={slot.status}
                         tone={
@@ -173,13 +176,15 @@ export const MentorManagementPage: React.FC = () => {
                         }
                       />
                     </div>
-                    <p className="mt-2 flex items-center gap-1.5 text-[13px] text-[var(--text-muted)]">
+                    <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]">
                       <Clock className="h-3.5 w-3.5" />
                       {slot.timeRange}
                     </p>
-                    <p className="mt-1 text-[13px] font-medium">{slot.mentorName}</p>
+                    <p className="mt-1 text-[13px] font-medium text-[var(--text-primary)]">
+                      {slot.mentorName}
+                    </p>
                     {slot.bookedByTeam && (
-                      <p className="mt-1 text-[13px] font-semibold text-zinc-950 dark:text-zinc-600">
+                      <p className="mt-1 text-[12px] font-medium text-[var(--accent-primary)]">
                         Booked by {slot.bookedByTeam}
                       </p>
                     )}
@@ -192,39 +197,48 @@ export const MentorManagementPage: React.FC = () => {
 
         {activeTab === 'requests' && (
           <MotionList className="space-y-3">
-            {requests.map((req, idx) => (
-              <MotionListItem
-                key={req.id}
-                index={idx}
-                className="data-card flex flex-wrap items-center justify-between gap-4 p-4 shadow-card-light dark:shadow-card-dark"
-              >
-                <div>
-                  <p className="font-heading text-sm font-bold">{req.teamName}</p>
-                  <p className="text-[13px] text-[var(--text-muted)]">
-                    {req.topic} · {req.preferredTime}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <StatusChip
-                    label={req.status}
-                    tone={req.status === 'Approved' ? 'success' : 'warning'}
-                  />
-                  {req.status === 'Pending' && (
-                    <GradientButton
-                      size="sm"
-                      onClick={() => {
-                        setRequests((prev) =>
-                          prev.map((r) => (r.id === req.id ? { ...r, status: 'Approved' } : r))
-                        );
-                        toast.success(`Approved mentor request for ${req.teamName}`);
-                      }}
-                    >
-                      Approve
-                    </GradientButton>
-                  )}
-                </div>
-              </MotionListItem>
-            ))}
+            {requests.length === 0 ? (
+              <EmptyState
+                title="No pending mentor requests"
+                description="Squad session requests will show up here when teams request office hours."
+              />
+            ) : (
+              requests.map((req, idx) => (
+                <MotionListItem
+                  key={req.id}
+                  index={idx}
+                  className="data-card flex flex-wrap items-center justify-between gap-4 p-4"
+                >
+                  <div>
+                    <p className="text-[14px] font-semibold text-[var(--text-primary)]">
+                      {req.teamName}
+                    </p>
+                    <p className="text-[13px] text-[var(--text-muted)]">
+                      {req.topic} · {req.preferredTime}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <StatusChip
+                      label={req.status}
+                      tone={req.status === 'Approved' ? 'success' : 'warning'}
+                    />
+                    {req.status === 'Pending' && (
+                      <GradientButton
+                        size="sm"
+                        onClick={() => {
+                          setRequests((prev) =>
+                            prev.map((r) => (r.id === req.id ? { ...r, status: 'Approved' } : r))
+                          );
+                          toast.success(`Approved mentor request for ${req.teamName}`);
+                        }}
+                      >
+                        Approve
+                      </GradientButton>
+                    )}
+                  </div>
+                </MotionListItem>
+              ))
+            )}
           </MotionList>
         )}
       </MotionTabs>
@@ -249,55 +263,50 @@ export const MentorManagementPage: React.FC = () => {
           className="space-y-4"
         >
           <div>
-            <label className="mb-1 block text-[13px] font-semibold">Full Name</label>
-            <input
-              {...form.register('name')}
-              className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-sm"
-            />
+            <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]">
+              Full Name
+            </label>
+            <Input {...form.register('name')} placeholder="e.g. Rohan Kulkarni" />
             {form.formState.errors.name && (
-              <p className="mt-1 text-[11px] font-medium text-[#B42318]">
+              <p className="mt-1 text-[12px] font-medium text-[var(--danger)]">
                 {form.formState.errors.name.message}
               </p>
             )}
           </div>
           <div>
-            <label className="mb-1 block text-[13px] font-semibold">Email</label>
-            <input
-              {...form.register('email')}
-              className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-sm"
-            />
+            <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]">
+              Email
+            </label>
+            <Input {...form.register('email')} placeholder="mentor@company.com" />
             {form.formState.errors.email && (
-              <p className="mt-1 text-[11px] font-medium text-[#B42318]">
+              <p className="mt-1 text-[12px] font-medium text-[var(--danger)]">
                 {form.formState.errors.email.message}
               </p>
             )}
           </div>
           <div>
-            <label className="mb-1 block text-[13px] font-semibold">Organization</label>
-            <input
-              {...form.register('organization')}
-              className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-sm"
-            />
+            <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]">
+              Organization
+            </label>
+            <Input {...form.register('organization')} placeholder="e.g. DevLinkHub Bengaluru Chapter" />
             {form.formState.errors.organization && (
-              <p className="mt-1 text-[11px] font-medium text-[#B42318]">
+              <p className="mt-1 text-[12px] font-medium text-[var(--danger)]">
                 {form.formState.errors.organization.message}
               </p>
             )}
           </div>
           <div>
-            <label className="mb-1 block text-[13px] font-semibold">Expertise</label>
-            <input
-              {...form.register('expertise')}
-              placeholder="React, FastAPI, System Design"
-              className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-sm"
-            />
+            <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]">
+              Expertise
+            </label>
+            <Input {...form.register('expertise')} placeholder="React, FastAPI, System Design" />
             {form.formState.errors.expertise && (
-              <p className="mt-1 text-[11px] font-medium text-[#B42318]">
+              <p className="mt-1 text-[12px] font-medium text-[var(--danger)]">
                 {form.formState.errors.expertise.message}
               </p>
             )}
           </div>
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 pt-1">
             <GradientButton variant="outline" type="button" onClick={() => setAddOpen(false)}>
               Cancel
             </GradientButton>

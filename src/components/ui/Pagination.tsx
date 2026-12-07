@@ -54,21 +54,29 @@ export const Pagination: React.FC<PaginationProps> = ({
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 border-t border-[var(--border-subtle)] px-4 py-3.5 text-[13px] text-[var(--text-secondary)] lg:flex-row lg:items-center lg:justify-between',
+        'flex flex-col gap-3 border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3 text-[12.5px] text-[var(--text-secondary)] lg:flex-row lg:items-center lg:justify-between',
         className
       )}
     >
       <div className="flex flex-wrap items-center gap-3 tabular-nums">
         <span>
           Showing{' '}
-          <strong className="text-[var(--text-primary)]">{formatNumber(startIdx)}</strong>–
-          <strong className="text-[var(--text-primary)]">{formatNumber(endIdx)}</strong> of{' '}
-          <strong className="text-[var(--text-primary)]">{formatNumber(totalItems)}</strong>
+          <strong className="font-semibold text-[var(--text-primary)]">
+            {formatNumber(startIdx)}
+          </strong>
+          –
+          <strong className="font-semibold text-[var(--text-primary)]">
+            {formatNumber(endIdx)}
+          </strong>{' '}
+          of{' '}
+          <strong className="font-semibold text-[var(--text-primary)]">
+            {formatNumber(totalItems)}
+          </strong>
         </span>
 
         {onPageSizeChange && (
           <label className="inline-flex items-center gap-2">
-            <span>Rows:</span>
+            <span className="text-[var(--text-muted)]">Rows:</span>
             <select
               value={pageSize}
               onChange={(e) => {
@@ -76,7 +84,7 @@ export const Pagination: React.FC<PaginationProps> = ({
                 onPageChange(1);
               }}
               aria-label="Rows per page"
-              className="h-10 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 text-[13px] font-semibold text-[var(--text-primary)] focus:border-[#0A0A0A] focus:outline-none"
+              className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2 text-[12.5px] font-medium text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -88,24 +96,24 @@ export const Pagination: React.FC<PaginationProps> = ({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1">
         <button
           type="button"
           onClick={() => onPageChange(1)}
           disabled={safePage <= 1}
           aria-label="First page"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] transition hover:bg-[#F4F4F5] disabled:opacity-40"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)] disabled:pointer-events-none disabled:opacity-40"
         >
-          <ChevronsLeft className="h-4 w-4" />
+          <ChevronsLeft className="h-3.5 w-3.5" />
         </button>
         <button
           type="button"
           onClick={() => onPageChange(Math.max(1, safePage - 1))}
           disabled={safePage <= 1}
           aria-label="Previous page"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] transition hover:bg-[#F4F4F5] disabled:opacity-40"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)] disabled:pointer-events-none disabled:opacity-40"
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-3.5 w-3.5" />
         </button>
 
         {pages.map((p) => (
@@ -115,10 +123,10 @@ export const Pagination: React.FC<PaginationProps> = ({
             onClick={() => onPageChange(p)}
             aria-current={p === safePage ? 'page' : undefined}
             className={cn(
-              'inline-flex h-10 min-w-[40px] items-center justify-center rounded-[10px] px-2.5 text-[13px] font-bold tabular-nums transition',
+              'inline-flex h-8 min-w-[32px] items-center justify-center rounded-lg px-2 text-[12.5px] font-medium tabular-nums transition',
               p === safePage
-                ? 'bg-[#27272A] text-white dark:bg-white dark:text-[#18181B]'
-                : 'border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[#F4F4F5]'
+                ? 'bg-[var(--text-primary)] font-semibold text-[var(--surface-card)]'
+                : 'border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]'
             )}
           >
             {p}
@@ -130,34 +138,34 @@ export const Pagination: React.FC<PaginationProps> = ({
           onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
           disabled={safePage >= totalPages}
           aria-label="Next page"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] transition hover:bg-[#F4F4F5] disabled:opacity-40"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)] disabled:pointer-events-none disabled:opacity-40"
         >
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-3.5 w-3.5" />
         </button>
         <button
           type="button"
           onClick={() => onPageChange(totalPages)}
           disabled={safePage >= totalPages}
           aria-label="Last page"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] transition hover:bg-[#F4F4F5] disabled:opacity-40"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)] disabled:pointer-events-none disabled:opacity-40"
         >
-          <ChevronsRight className="h-4 w-4" />
+          <ChevronsRight className="h-3.5 w-3.5" />
         </button>
 
-        <form onSubmit={handleJump} className="ml-1 flex items-center gap-1.5">
+        <form onSubmit={handleJump} className="ml-1 flex items-center gap-1">
           <input
             type="number"
             min={1}
             max={totalPages}
             value={jumpInput}
             onChange={(e) => setJumpInput(e.target.value)}
-            placeholder={`1-${totalPages}`}
+            placeholder={`1–${totalPages}`}
             aria-label="Jump to page number"
-            className="h-10 w-20 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 text-[13px] text-[var(--text-primary)] tabular-nums focus:border-[#0A0A0A] focus:outline-none"
+            className="h-8 w-[68px] rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 text-center text-[12.5px] text-[var(--text-primary)] tabular-nums [appearance:textfield] focus:border-[var(--accent-primary)] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
           <button
             type="submit"
-            className="h-10 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-[13px] font-semibold text-[var(--text-primary)] transition hover:bg-[#E4E4E7]"
+            className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 text-[12px] font-medium text-[var(--text-primary)] transition hover:bg-[var(--surface-hover)]"
           >
             Go
           </button>

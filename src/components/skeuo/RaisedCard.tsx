@@ -9,26 +9,9 @@ interface RaisedCardProps extends React.HTMLAttributes<HTMLDivElement> {
 export const RaisedCard: React.FC<RaisedCardProps> = ({
   children,
   className,
-  screws = false,
-  legalPad = false,
   ...props
 }) => (
-  <div
-    className={cn(
-      'raised relative p-5',
-      legalPad && 'skeuo-legal-pad',
-      className
-    )}
-    {...props}
-  >
-    {screws && (
-      <>
-        <span aria-hidden="true" className="skeuo-screw absolute left-3 top-3" />
-        <span aria-hidden="true" className="skeuo-screw absolute right-3 top-3" />
-        <span aria-hidden="true" className="skeuo-screw absolute bottom-3 left-3" />
-        <span aria-hidden="true" className="skeuo-screw absolute bottom-3 right-3" />
-      </>
-    )}
+  <div className={cn('saas-card p-5', className)} {...props}>
     {children}
   </div>
 );

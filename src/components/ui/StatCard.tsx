@@ -1,10 +1,8 @@
-import React, { useState } from 'react';
-import { m } from 'framer-motion';
+import React from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { KpiSparkline } from '@/components/shared/KpiSparkline';
 import { MotionCard, MotionNumber } from '@/components/motion';
-import { MOTION_EASINGS, useMotionPrefs } from '@/lib/motion';
 
 interface StatCardProps {
   title: string;
@@ -14,6 +12,7 @@ interface StatCardProps {
   icon: React.ReactNode;
   deltaPercent?: number;
   deltaLabel?: string;
+  contextText?: string;
   sparkline?: number[];
   className?: string;
 }
@@ -25,65 +24,58 @@ export const StatCard: React.FC<StatCardProps> = React.memo(
     suffix = '',
     precision = 0,
     icon,
-    deltaPercent = 12,
-    deltaLabel = 'vs yesterday',
-    sparkline = [18, 22, 19, 25, 28, 24, 31, 35, 33, 39, 44, 41, 48, 52],
+    deltaPercent,
+    deltaLabel,
+    contextText,
+    sparkline,
     className,
   }) => {
-    const { reduced } = useMotionPrefs();
-    const [deltaReady, setDeltaReady] = useState(reduced);
-    const positive = deltaPercent >= 0;
+    const hasDelta = typeof deltaPercent === 'number' && !Number.isNaN(deltaPercent);
+    const positive = (deltaPercent ?? 0) >= 0;
 
     return (
-      <MotionCard className={cn('saas-card p-3.5', className)}>
-        <div className="flex items-start justify-between gap-2">
-          <div className="coin flex h-8 w-8 items-center justify-center rounded-full text-[#0A0A0A]">
-            {icon}
+      <MotionCard className={cn('saas-card p-4 sm:p-5', className)}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--text-secondary)]">
+              {icon}
+            </div>
+            <p className="text-[12.5px] font-medium text-[var(--text-secondary)]">{title}</p>
           </div>
-          <KpiSparkline data={sparkline} stroke="#0A0A0A" />
+          {sparkline && sparkline.length > 1 && (
+            <KpiSparkline data={sparkline} stroke="var(--accent-primary)" />
+          )}
         </div>
 
-        <div className="mt-2.5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ink-3)]">
-            {title}
-          </p>
-          <p className="mt-1 font-serif text-[26px] font-extrabold leading-none tracking-tight text-[var(--ink)] tabular-nums sm:text-[28px]">
-            <MotionNumber
-              value={value}
-              precision={precision}
-              suffix={suffix}
-              duration={900}
-              onComplete={() => setDeltaReady(true)}
-            />
+        <div className="mt-3 flex items-baseline justify-between gap-2">
+          <p className="text-[28px] font-semibold leading-none tracking-[-0.03em] text-[var(--text-primary)] tabular-nums sm:text-[30px]">
+            <MotionNumber value={value} precision={precision} suffix={suffix} duration={700} />
           </p>
 
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <m.span
-              initial={reduced ? false : { opacity: 0, scale: 0.9 }}
-              animate={
-                deltaReady || reduced
-                  ? { opacity: 1, scale: 1 }
-                  : { opacity: 0, scale: 0.9 }
-              }
-              transition={{ duration: reduced ? 0.1 : 0.22, ease: MOTION_EASINGS.enter }}
-              className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-[var(--paper-2)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[var(--ink)] dark:border-white/10"
+          {hasDelta && (
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium tabular-nums',
+                positive
+                  ? 'bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300'
+                  : 'bg-rose-500/10 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300'
+              )}
             >
-              <span
-                className={cn(
-                  'h-1.5 w-1.5 rounded-full',
-                  positive ? 'bg-[#1F7A3D]' : 'bg-[#B42318]'
-                )}
-              />
               {positive ? (
-                <TrendingUp className="h-3.5 w-3.5 text-[#1F7A3D]" />
+                <TrendingUp className="h-3 w-3" />
               ) : (
-                <TrendingDown className="h-3.5 w-3.5 text-[#B42318]" />
+                <TrendingDown className="h-3 w-3" />
               )}
               {positive ? `+${deltaPercent}%` : `${deltaPercent}%`}
-            </m.span>
-            <span className="text-[12px] font-medium text-[var(--ink-3)]">{deltaLabel}</span>
-          </div>
+            </span>
+          )}
         </div>
+
+        {(contextText || deltaLabel) && (
+          <p className="mt-2 text-[12px] text-[var(--text-muted)]">
+            {contextText ?? deltaLabel}
+          </p>
+        )}
       </MotionCard>
     );
   }

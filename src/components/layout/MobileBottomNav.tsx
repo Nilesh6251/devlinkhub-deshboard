@@ -4,7 +4,7 @@ import { BarChart3, Database, LayoutDashboard, Mail, UsersRound } from 'lucide-r
 import { cn } from '@/lib/utils';
 
 const mobileTabs = [
-  { label: 'Mission', to: '/app', icon: LayoutDashboard },
+  { label: 'Overview', to: '/app', icon: LayoutDashboard },
   { label: 'Insights', to: '/app/analytics', icon: BarChart3 },
   { label: 'Builders', to: '/app/data-center', icon: Database },
   { label: 'Squads', to: '/app/teams', icon: UsersRound },
@@ -15,7 +15,7 @@ export const MobileBottomNav: React.FC = () => {
   return (
     <nav
       aria-label="Mobile quick navigation"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[var(--border-subtle)] bg-[var(--surface-card)]/95 backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[var(--border-subtle)] bg-[var(--surface-header)] backdrop-blur-md lg:hidden"
     >
       {mobileTabs.map((tab) => {
         const Icon = tab.icon;
@@ -26,8 +26,10 @@ export const MobileBottomNav: React.FC = () => {
             end={tab.to === '/app'}
             className={({ isActive }) =>
               cn(
-                'flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[13px] font-semibold transition',
-                isActive ? 'text-[#0A0A0A] dark:text-white' : 'text-[var(--text-muted)]'
+                'flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors',
+                isActive
+                  ? 'font-semibold text-[var(--accent-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               )
             }
           >

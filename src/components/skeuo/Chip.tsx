@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { StatusChip } from '@/components/ui/StatusChip';
 
 interface ChipProps {
   label: string;
@@ -9,25 +10,18 @@ interface ChipProps {
 }
 
 export const Chip: React.FC<ChipProps> = ({ label, tone = 'neutral', icon, className }) => {
-  const dotColor =
-    tone === 'success'
-      ? 'bg-[#1F7A3D]'
-      : tone === 'danger'
-        ? 'bg-[#B42318]'
-        : tone === 'warning'
-          ? 'bg-[#A15C00]'
-          : 'bg-[#6B6B6B]';
-
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[var(--paper-2)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--ink)] dark:border-white/10',
-        className
-      )}
-    >
-      <span className={cn('h-1.5 w-1.5 rounded-full', dotColor)} />
-      {icon}
-      <span>{label}</span>
-    </span>
-  );
+  if (icon) {
+    return (
+      <span
+        className={cn(
+          'inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[11.5px] font-medium text-[var(--text-primary)]',
+          className
+        )}
+      >
+        {icon}
+        <span>{label}</span>
+      </span>
+    );
+  }
+  return <StatusChip label={label} tone={tone} className={className} />;
 };

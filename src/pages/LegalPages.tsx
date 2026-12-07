@@ -5,33 +5,35 @@ import { MotionPage, MotionStack } from '@/components/motion';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 const LegalShell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="flex min-h-screen flex-col justify-between bg-white text-[#0A0A0A]">
-    <header className="border-b border-[#E8EAF2] px-6 py-5 lg:px-10">
+  <div className="flex min-h-screen flex-col justify-between bg-[#F6F7F9] text-slate-900">
+    <header className="border-b border-slate-200 bg-white px-6 py-4 lg:px-10">
       <div className="mx-auto max-w-3xl">
         <Link
           to="/"
           aria-label="DevLinkHub"
-          className="inline-flex rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
+          className="inline-flex rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
         >
-          <DevLinkLogo sizeClass="h-10" />
+          <DevLinkLogo surface="light-wordmark" sizeClass="h-9" />
         </Link>
       </div>
     </header>
 
-    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-12">
+    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
       <MotionPage>
-        <MotionStack>{children}</MotionStack>
+        <MotionStack className="rounded-2xl border border-slate-200 bg-white p-6 shadow-saas sm:p-10">
+          {children}
+        </MotionStack>
       </MotionPage>
     </main>
 
-    <footer className="border-t border-[#E8EAF2] px-6 py-6 text-[13px] font-medium text-[#3F4558] lg:px-10">
+    <footer className="border-t border-slate-200 bg-white px-6 py-5 text-[12.5px] font-medium text-slate-500 lg:px-10">
       <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
         <span>© 2026 DevLinkHub</span>
         <div className="flex items-center gap-5">
-          <Link to="/privacy" className="hover:underline">
+          <Link to="/privacy" className="hover:text-slate-900 hover:underline">
             Privacy
           </Link>
-          <Link to="/terms" className="hover:underline">
+          <Link to="/terms" className="hover:text-slate-900 hover:underline">
             Terms
           </Link>
         </div>
@@ -45,14 +47,14 @@ export const PrivacyPage: React.FC = () => {
 
   return (
     <LegalShell>
-      <h1 className="font-heading text-4xl font-extrabold text-[#0A0A0A]">Privacy Policy</h1>
-      <p className="mt-2 text-sm text-[#3F4558]">Effective date: October 2026</p>
+      <h1 className="text-[28px] font-semibold tracking-tight text-slate-900 sm:text-[32px]">
+        Privacy Policy
+      </h1>
+      <p className="mt-1.5 text-[13px] text-slate-500">Effective date: October 2026</p>
 
-      <div className="mt-8 space-y-6 text-[15px] leading-relaxed text-[#3F4558]">
+      <div className="mt-8 space-y-6 text-[14.5px] leading-relaxed text-slate-600">
         <div>
-          <h2 className="font-heading text-xl font-bold text-[#0A0A0A]">
-            1. Information we collect
-          </h2>
+          <h2 className="text-[17px] font-semibold text-slate-900">1. Information we collect</h2>
           <p className="mt-2">
             When you join an initiative or create a profile, DevLinkHub stores the details you
             provide (name, email, college or organization, skills, and repository links) to support
@@ -60,7 +62,7 @@ export const PrivacyPage: React.FC = () => {
           </p>
         </div>
         <div>
-          <h2 className="font-heading text-xl font-bold text-[#0A0A0A]">
+          <h2 className="text-[17px] font-semibold text-slate-900">
             2. How event organizers access registration data
           </h2>
           <p className="mt-2">
@@ -70,12 +72,12 @@ export const PrivacyPage: React.FC = () => {
           </p>
         </div>
         <div>
-          <h2 className="font-heading text-xl font-bold text-[#0A0A0A]">
+          <h2 className="text-[17px] font-semibold text-slate-900">
             3. Data retention &amp; deletion
           </h2>
           <p className="mt-2">
             You may update your profile details anytime in Settings or request account deletion by
-            writing to <strong className="text-[#0A0A0A]">hello@devlinkhub.dev</strong>.
+            writing to <strong className="font-semibold text-slate-900">hello@devlinkhub.dev</strong>.
           </p>
         </div>
       </div>
@@ -88,12 +90,14 @@ export const TermsPage: React.FC = () => {
 
   return (
     <LegalShell>
-      <h1 className="font-heading text-4xl font-extrabold text-[#0A0A0A]">Terms of Service</h1>
-      <p className="mt-2 text-sm text-[#3F4558]">Effective date: October 2026</p>
+      <h1 className="text-[28px] font-semibold tracking-tight text-slate-900 sm:text-[32px]">
+        Terms of Service
+      </h1>
+      <p className="mt-1.5 text-[13px] text-slate-500">Effective date: October 2026</p>
 
-      <div className="mt-8 space-y-6 text-[15px] leading-relaxed text-[#3F4558]">
+      <div className="mt-8 space-y-6 text-[14.5px] leading-relaxed text-slate-600">
         <div>
-          <h2 className="font-heading text-xl font-bold text-[#0A0A0A]">
+          <h2 className="text-[17px] font-semibold text-slate-900">
             1. Community &amp; Hackathon Conduct
           </h2>
           <p className="mt-2">
@@ -103,16 +107,14 @@ export const TermsPage: React.FC = () => {
           </p>
         </div>
         <div>
-          <h2 className="font-heading text-xl font-bold text-[#0A0A0A]">
-            2. Intellectual Property
-          </h2>
+          <h2 className="text-[17px] font-semibold text-slate-900">2. Intellectual Property</h2>
           <p className="mt-2">
             Developers retain ownership of the code and repositories they create during DevLinkHub
             hackathons unless governed by an explicit open-source license chosen by the squad.
           </p>
         </div>
         <div>
-          <h2 className="font-heading text-xl font-bold text-[#0A0A0A]">
+          <h2 className="text-[17px] font-semibold text-slate-900">
             3. Verification &amp; Certificates
           </h2>
           <p className="mt-2">

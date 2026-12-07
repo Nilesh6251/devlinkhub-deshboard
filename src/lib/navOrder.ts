@@ -69,6 +69,15 @@ export function computeRouteDirection(
 
 export function focusRouteHeading() {
   if (typeof document === 'undefined') return;
+  const active = document.activeElement;
+  if (
+    active &&
+    active !== document.body &&
+    active !== document.documentElement &&
+    !active.closest('aside, nav')
+  ) {
+    return;
+  }
   const heading = document.querySelector('main h1') as HTMLElement | null;
   if (heading) {
     if (!heading.hasAttribute('tabindex')) {

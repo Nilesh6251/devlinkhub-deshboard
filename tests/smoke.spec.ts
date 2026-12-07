@@ -3,7 +3,6 @@ import { expect, test } from '@playwright/test';
 const SIDEBAR_ROUTES = [
   '/app',
   '/app/analytics',
-  '/app/live-activity',
   '/app/timeline',
   '/app/data-center',
   '/app/action-center',
@@ -15,7 +14,6 @@ const SIDEBAR_ROUTES = [
   '/app/report',
   '/app/pulse',
   '/app/demo-day',
-  '/app/replay',
   '/app/moderators',
   '/app/settings',
   '/app/guides',
@@ -146,7 +144,6 @@ test.describe('DevLinkHub app smoke suite', () => {
     await page.goto('/app');
     const sidebarLinkNames = [
       'Insights',
-      'Live Feed',
       'Event Roadmap',
       'Build Pulse',
       'Builders',
@@ -157,7 +154,6 @@ test.describe('DevLinkHub app smoke suite', () => {
       'Broadcast',
       'Certificates',
       'Event Report',
-      'Event Replay',
       'Demo Day',
       'Moderators',
       'Settings',
@@ -179,8 +175,7 @@ test.describe('DevLinkHub app smoke suite', () => {
     }
 
     // Motion reduced-animations setting works cleanly
-    await page.goto('/app/settings');
-    await page.getByRole('tab', { name: 'Appearance' }).click();
+    await page.goto('/app/profile');
     await page.getByRole('switch', { name: 'Reduce animations' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-reduced-motion', 'true');
     await page.getByRole('switch', { name: 'Reduce animations' }).click();

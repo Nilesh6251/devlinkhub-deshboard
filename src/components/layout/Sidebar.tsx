@@ -3,24 +3,21 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { AnimatePresence, m } from 'framer-motion';
 import {
-  Activity,
   Award,
   BarChart3,
   BookOpen,
   CalendarClock,
+  ChevronRight,
   Database,
   FileText,
   Flame,
   HelpCircle,
-  History,
   LayoutDashboard,
-  Lock,
   Mail,
   Map,
   Presentation,
   Settings,
-  ShieldAlert,
-  Trophy,
+  Shield,
   UserCheck,
   Users,
   UsersRound,
@@ -30,9 +27,9 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/useAppStore';
-import { DASHBOARD_CONFIG, FIXED_INITIATIVE } from '@/data/config';
 import { t, type TranslationKey } from '@/lib/i18n';
 import { DevLinkLogo } from '@/components/ui/DevLinkLogo';
+import { Avatar } from '@/components/ui/Avatar';
 import { MotionBackdrop, MotionDrawer } from '@/components/motion';
 import { DRAWER_SPRING, useMotionPrefs } from '@/lib/motion';
 import { prefetchRoute } from '@/lib/routePrefetch';
@@ -41,285 +38,210 @@ interface NavItem {
   key: TranslationKey;
   to: string;
   icon: React.ComponentType<{ className?: string }>;
-  lockedReason?: string;
 }
 
-const navGroups: { labelKey?: TranslationKey; items: NavItem[] }[] = [
-  {
-    items: [{ key: 'dashboard', to: '/app', icon: LayoutDashboard }],
-  },
-  {
-    labelKey: 'build',
-    items: [
-      { key: 'timeline', to: '/app/timeline', icon: CalendarClock },
-      { key: 'pulse', to: '/app/pulse', icon: Flame },
-      { key: 'evaluators', to: '/app/evaluators', icon: UserCheck },
-    ],
-  },
-  {
-    labelKey: 'connect',
-    items: [
-      { key: 'dataCenter', to: '/app/data-center', icon: Database },
-      { key: 'teams', to: '/app/teams', icon: UsersRound },
-      { key: 'actionCenter', to: '/app/action-center', icon: Zap },
-      { key: 'mentors', to: '/app/mentors', icon: Users },
-      { key: 'communications', to: '/app/communications', icon: Mail },
-    ],
-  },
-  {
-    labelKey: 'grow',
-    items: [
-      { key: 'analytics', to: '/app/analytics', icon: BarChart3 },
-      { key: 'certificates', to: '/app/certificates', icon: Award },
-      { key: 'eventReport', to: '/app/report', icon: FileText },
-      { key: 'replay', to: '/app/replay', icon: History },
-    ],
-  },
-  {
-    labelKey: 'system',
-    items: [
-      { key: 'liveActivity', to: '/app/live-activity', icon: Activity },
-      { key: 'demoDay', to: '/app/demo-day', icon: Presentation },
-      {
-        key: 'moderators',
-        to: '/app/moderators',
-        icon: ShieldAlert,
-        lockedReason: 'Available to workspace admins and verified campus leads.',
-      },
-      { key: 'settings', to: '/app/settings', icon: Settings },
-      {
-        key: 'guides',
-        to: '/app/guides',
-        icon: BookOpen,
-        lockedReason: 'Coming soon — curated hackathon playbooks are rolling out shortly.',
-      },
-    ],
-  },
+const navItems: NavItem[] = [
+  { key: 'dashboard', to: '/app', icon: LayoutDashboard },
+  { key: 'timeline', to: '/app/timeline', icon: CalendarClock },
+  { key: 'pulse', to: '/app/pulse', icon: Flame },
+  { key: 'evaluators', to: '/app/evaluators', icon: UserCheck },
+  { key: 'dataCenter', to: '/app/data-center', icon: Database },
+  { key: 'teams', to: '/app/teams', icon: UsersRound },
+  { key: 'actionCenter', to: '/app/action-center', icon: Zap },
+  { key: 'mentors', to: '/app/mentors', icon: Users },
+  { key: 'communications', to: '/app/communications', icon: Mail },
+  { key: 'analytics', to: '/app/analytics', icon: BarChart3 },
+  { key: 'certificates', to: '/app/certificates', icon: Award },
+  { key: 'eventReport', to: '/app/report', icon: FileText },
+  { key: 'demoDay', to: '/app/demo-day', icon: Presentation },
+  { key: 'moderators', to: '/app/moderators', icon: Shield },
+  { key: 'settings', to: '/app/settings', icon: Settings },
+  { key: 'guides', to: '/app/guides', icon: BookOpen },
 ];
 
 const SidebarInner: React.FC<{
   collapsed?: boolean;
   onNavigate?: () => void;
   pillLayoutId?: string;
-}> = ({ collapsed = false, onNavigate, pillLayoutId = 'sidebar-active' }) => {
+  hideBrandHeader?: boolean;
+}> = ({
+  collapsed = false,
+  onNavigate,
+  pillLayoutId = 'sidebar-active',
+  hideBrandHeader = false,
+}) => {
   const { reduced } = useMotionPrefs();
   const navigate = useNavigate();
-  const { setTourOpen, locale } = useAppStore();
-  const goalPct = Math.min(
-    100,
-    Math.round(
-      (DASHBOARD_CONFIG.COUNTS.TOTAL_SUBMISSIONS / DASHBOARD_CONFIG.COUNTS.TEAMS_FORMED) * 100
-    )
-  );
+  const { setTourOpen, locale, organizer } = useAppStore();
 
   return (
     <Tooltip.Provider delayDuration={180}>
-      <div className="skeuo-leather skeuo-leather-stitch flex h-full flex-col overflow-hidden rounded-[18px] text-[#F2F2F2]">
-        {/* Brand + Static Fixed Event Header */}
-        <div className="border-b border-white/10 p-3">
-          <Link
-            to="/app"
-            aria-label="DevLinkHub Dashboard Home"
+      <div className="flex h-full flex-col overflow-hidden border-r border-[var(--border-subtle)] bg-[var(--surface-sidebar)] text-[var(--text-primary)]">
+        {/* Brand Header */}
+        {!hideBrandHeader && (
+          <div
             className={cn(
-              'flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
-              collapsed ? 'justify-center' : 'px-0.5'
+              'flex h-14 shrink-0 items-center border-b border-[var(--border-subtle)]',
+              collapsed ? 'justify-center px-2' : 'px-4'
             )}
           >
-            {collapsed ? (
-              <DevLinkLogo variant="icon" className="h-8 w-8 rounded-lg" />
-            ) : (
-              <DevLinkLogo surface="dark" sizeClass="h-8" />
-            )}
-          </Link>
+            <Link
+              to="/app"
+              aria-label="DevLinkHub Dashboard Home"
+              onClick={onNavigate}
+              className="flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+            >
+              {collapsed ? (
+                <DevLinkLogo variant="icon" className="h-8 w-8 rounded-lg" />
+              ) : (
+                <DevLinkLogo sizeClass="h-7" />
+              )}
+            </Link>
+          </div>
+        )}
 
-          {!collapsed && (
-            <div className="mt-2.5 rounded-[11px] border border-white/10 bg-white/[0.04] p-2.5">
-              <div className="flex items-start gap-2">
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 font-serif text-[11px] font-bold text-white">
-                  {FIXED_INITIATIVE.code}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-serif text-[12.5px] font-bold leading-snug text-white">
-                    {FIXED_INITIATIVE.name}
-                  </p>
-                  <p className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#1F7A3D] ring-2 ring-[#1F7A3D]/30 animate-pulse" />
-                    {FIXED_INITIATIVE.status}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Navigation Groups */}
+        {/* Navigation List */}
         <div className="relative flex-1 overflow-hidden">
           <nav
             aria-label="Sidebar navigation"
-            className="h-full space-y-3.5 overflow-y-auto px-2.5 py-3 pb-6"
+            className="h-full space-y-0.5 overflow-y-auto px-2.5 py-3"
           >
-            {navGroups.map((group, gIdx) => (
-              <div key={group.labelKey ?? `top-${gIdx}`}>
-                {!collapsed && group.labelKey && (
-                  <p className="mb-1 px-2.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#9A9A9A]">
-                    {t(locale, group.labelKey)}
-                  </p>
-                )}
-                <div className="space-y-0.5">
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    const label = t(locale, item.key);
-                    const linkNode = (
-                      <m.div
-                        key={item.to}
-                        whileHover={reduced ? undefined : { y: -1 }}
-                        whileTap={reduced ? undefined : { scale: 0.98 }}
-                        transition={{ duration: 0.12 }}
-                      >
-                        <NavLink
-                          to={item.to}
-                          end={item.to === '/app'}
-                          onClick={onNavigate}
-                          onMouseEnter={() => prefetchRoute(item.to)}
-                          onFocus={() => prefetchRoute(item.to)}
-                          className={({ isActive }) =>
-                            cn(
-                              'group relative flex min-h-[34px] items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-medium transition-colors duration-150',
-                              isActive
-                                ? 'font-semibold text-[#0A0A0A]'
-                                : 'text-[#E5E5E5] hover:bg-white/[0.07] hover:text-white',
-                              collapsed && 'justify-center px-0'
-                            )
-                          }
-                        >
-                          {({ isActive }) => (
-                            <>
-                              {isActive && (
-                                <m.span
-                                  layoutId={pillLayoutId}
-                                  transition={
-                                    reduced
-                                      ? { duration: 0.1 }
-                                      : { type: 'spring', stiffness: 380, damping: 34 }
-                                  }
-                                  className="raised absolute inset-0 rounded-[10px]"
-                                />
-                              )}
-                              <Icon className="relative z-10 h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
-                              {!collapsed && (
-                                <>
-                                  <m.span
-                                    initial={false}
-                                    animate={{ opacity: 1 }}
-                                    className="relative z-10 flex-1"
-                                  >
-                                    {label}
-                                  </m.span>
-                                  {item.lockedReason && (
-                                    <Lock
-                                      className={cn(
-                                        'relative z-10 h-3.5 w-3.5 shrink-0',
-                                        isActive ? 'text-[#6B6B6B]' : 'text-[#9A9A9A]'
-                                      )}
-                                    />
-                                  )}
-                                </>
-                              )}
-                            </>
-                          )}
-                        </NavLink>
-                      </m.div>
-                    );
-
-                    if (collapsed || item.lockedReason) {
-                      return (
-                        <Tooltip.Root key={item.to}>
-                          <Tooltip.Trigger asChild>{linkNode}</Tooltip.Trigger>
-                          <Tooltip.Portal>
-                            <Tooltip.Content
-                              side="right"
-                              sideOffset={10}
-                              className="z-50 max-w-xs rounded-xl border border-white/15 bg-[#111113] px-3 py-2 text-[13px] text-white shadow-xl"
-                            >
-                              <p className="font-semibold">{label}</p>
-                              {item.lockedReason && (
-                                <p className="mt-0.5 text-zinc-300">{item.lockedReason}</p>
-                              )}
-                            </Tooltip.Content>
-                          </Tooltip.Portal>
-                        </Tooltip.Root>
-                      );
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const label = t(locale, item.key);
+              const linkNode = (
+                <div key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={item.to === '/app'}
+                    onClick={onNavigate}
+                    onMouseEnter={() => prefetchRoute(item.to)}
+                    onFocus={() => prefetchRoute(item.to)}
+                    className={({ isActive }) =>
+                      cn(
+                        'group relative flex min-h-[34px] items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]',
+                        isActive
+                          ? 'font-semibold text-[var(--sidebar-active-text)]'
+                          : 'font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
+                        collapsed && 'justify-center px-0'
+                      )
                     }
-
-                    return linkNode;
-                  })}
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {isActive && (
+                          <m.span
+                            layoutId={pillLayoutId}
+                            transition={
+                              reduced
+                                ? { duration: 0.1 }
+                                : { type: 'spring', stiffness: 420, damping: 36 }
+                            }
+                            className="absolute inset-0 rounded-lg bg-[var(--sidebar-active-bg)] ring-1 ring-[var(--sidebar-active-ring)]"
+                          >
+                            <span className="absolute bottom-1.5 left-0 top-1.5 w-[3px] rounded-full bg-[var(--accent-primary)]" />
+                          </m.span>
+                        )}
+                        <Icon
+                          className={cn(
+                            'relative z-10 h-4 w-4 shrink-0 transition-colors',
+                            isActive
+                              ? 'text-[var(--sidebar-active-icon)]'
+                              : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
+                          )}
+                        />
+                        {!collapsed && <span className="relative z-10 flex-1 truncate">{label}</span>}
+                      </>
+                    )}
+                  </NavLink>
                 </div>
-              </div>
-            ))}
+              );
+
+              if (collapsed) {
+                return (
+                  <Tooltip.Root key={item.to}>
+                    <Tooltip.Trigger asChild>{linkNode}</Tooltip.Trigger>
+                    <Tooltip.Portal>
+                      <Tooltip.Content
+                        side="right"
+                        sideOffset={10}
+                        className="z-50 max-w-xs rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-[12.5px] text-[var(--text-primary)] shadow-xl"
+                      >
+                        <p className="font-semibold">{label}</p>
+                      </Tooltip.Content>
+                    </Tooltip.Portal>
+                  </Tooltip.Root>
+                );
+              }
+
+              return linkNode;
+            })}
           </nav>
         </div>
 
-        {/* Bottom Event Goal Mini-Card & Quick Utilities */}
-        <div className="border-t border-white/10 p-2.5">
-          <div className="raised rounded-[12px] p-2.5 text-[#0A0A0A]">
-            {!collapsed && (
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#6B6B6B]">
-                    Event Goal {goalPct}%
-                  </p>
-                  <p className="font-serif text-[13px] font-bold tabular-nums text-[#0A0A0A]">
-                    {DASHBOARD_CONFIG.COUNTS.TOTAL_SUBMISSIONS} / {DASHBOARD_CONFIG.COUNTS.TEAMS_FORMED} squads
-                  </p>
-                </div>
-                <span className="coin inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full">
-                  <Trophy className="h-3 w-3 text-[#0A0A0A]" />
-                </span>
-              </div>
-            )}
+        {/* Bottom Utilities + User Profile */}
+        <div className="space-y-2 border-t border-[var(--border-subtle)] p-2.5">
 
-            <div className="grid gap-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setTourOpen(true);
-                  onNavigate?.();
-                }}
-                title={t(locale, 'helpSupport')}
-                aria-label={t(locale, 'helpSupport')}
-                className={cn(
-                  'inset flex min-h-[28px] items-center gap-2 rounded-[8px] px-2 text-[11px] font-semibold text-[#0A0A0A] transition hover:brightness-95',
-                  collapsed && 'justify-center px-0'
-                )}
-              >
-                <HelpCircle className="h-3 w-3 shrink-0" />
-                {!collapsed && <span>{t(locale, 'helpSupport')}</span>}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  navigate('/app/timeline');
-                  onNavigate?.();
-                  toast.success('Opened event roadmap');
-                }}
-                title={t(locale, 'roadmap')}
-                aria-label={t(locale, 'roadmap')}
-                className={cn(
-                  'inset flex min-h-[28px] items-center gap-2 rounded-[8px] px-2 text-[11px] font-semibold text-[#0A0A0A] transition hover:brightness-95',
-                  collapsed && 'justify-center px-0'
-                )}
-              >
-                <Map className="h-3 w-3 shrink-0" />
-                {!collapsed && <span>{t(locale, 'roadmap')}</span>}
-              </button>
-            </div>
+          <div className={cn('grid gap-1', collapsed ? 'grid-cols-1' : 'grid-cols-2')}>
+            <button
+              type="button"
+              onClick={() => {
+                setTourOpen(true);
+                onNavigate?.();
+              }}
+              title={t(locale, 'helpSupport')}
+              aria-label={t(locale, 'helpSupport')}
+              className={cn(
+                'flex h-8 items-center gap-1.5 rounded-lg px-2 text-[11.5px] font-medium text-[var(--text-secondary)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
+                collapsed && 'justify-center px-0'
+              )}
+            >
+              <HelpCircle className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+              {!collapsed && <span className="truncate">{t(locale, 'helpSupport')}</span>}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                navigate('/app/timeline');
+                onNavigate?.();
+                toast.success('Opened event roadmap');
+              }}
+              title={t(locale, 'roadmap')}
+              aria-label={t(locale, 'roadmap')}
+              className={cn(
+                'flex h-8 items-center gap-1.5 rounded-lg px-2 text-[11.5px] font-medium text-[var(--text-secondary)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
+                collapsed && 'justify-center px-0'
+              )}
+            >
+              <Map className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+              {!collapsed && <span className="truncate">{t(locale, 'roadmap')}</span>}
+            </button>
           </div>
 
-          {!collapsed && (
-            <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A8A8A]">
-              Build · Connect · Grow
-            </p>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              navigate('/app/profile');
+              onNavigate?.();
+            }}
+            className={cn(
+              'flex w-full items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)]/70 p-2 text-left transition hover:bg-[var(--surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]',
+              collapsed && 'justify-center p-1.5'
+            )}
+          >
+            <Avatar name={organizer.name} src={organizer.avatarUrl} size="sm" />
+            {!collapsed && (
+              <>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[12.5px] font-semibold text-[var(--text-primary)]">
+                    {organizer.name}
+                  </p>
+                  <p className="truncate text-[11px] text-[var(--text-muted)]">{organizer.role}</p>
+                </div>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+              </>
+            )}
+          </button>
         </div>
       </div>
     </Tooltip.Provider>
@@ -335,14 +257,14 @@ export const Sidebar: React.FC = () => {
   return (
     <>
       <m.aside
-        initial={reduced ? { opacity: 0 } : { opacity: 0, x: -16 }}
+        initial={reduced ? { opacity: 0 } : { opacity: 0, x: -12 }}
         animate={{
           opacity: 1,
           x: 0,
-          width: sidebarCollapsed ? 68 : 224,
+          width: sidebarCollapsed ? 68 : 240,
           transition: reduced ? { duration: 0.1 } : DRAWER_SPRING,
         }}
-        className="hidden shrink-0 lg:sticky lg:top-2.5 lg:my-2.5 lg:ml-2.5 lg:block lg:h-[calc(100vh-1.25rem)]"
+        className="hidden shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen"
       >
         <SidebarInner collapsed={sidebarCollapsed} />
       </m.aside>
@@ -352,27 +274,28 @@ export const Sidebar: React.FC = () => {
           <div className="fixed inset-0 z-50 lg:hidden">
             <MotionBackdrop
               onClick={() => setMobileDrawerOpen(false)}
-              className="fixed inset-0 bg-black/55 backdrop-blur-[6px]"
+              className="fixed inset-0 bg-slate-950/60 backdrop-blur-[4px]"
             />
             <MotionDrawer
               side="left"
               onClose={() => setMobileDrawerOpen(false)}
-              className="fixed inset-y-2 left-2 z-50 flex w-[236px] flex-col"
+              className="fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col"
             >
-              <div className="skeuo-leather skeuo-leather-stitch flex h-full flex-col overflow-hidden rounded-[18px]">
-                <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
-                  <DevLinkLogo surface="pill" />
+              <div className="flex h-full flex-col overflow-hidden border-r border-[var(--border-subtle)] bg-[var(--surface-sidebar)] shadow-2xl">
+                <div className="flex h-14 items-center justify-between border-b border-[var(--border-subtle)] px-4">
+                  <DevLinkLogo sizeClass="h-7" />
                   <button
                     type="button"
                     onClick={() => setMobileDrawerOpen(false)}
                     aria-label="Close navigation menu"
-                    className="coin inline-flex h-8 w-8 items-center justify-center rounded-full"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
                 <div className="flex-1 overflow-hidden">
                   <SidebarInner
+                    hideBrandHeader
                     pillLayoutId="sidebar-active-mobile"
                     onNavigate={() => setMobileDrawerOpen(false)}
                   />

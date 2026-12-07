@@ -37,6 +37,7 @@ import { StatusChip } from '@/components/ui/StatusChip';
 import { DateRangePicker } from '@/components/ui/DateRangePicker';
 import { Drawer } from '@/components/ui/Drawer';
 import { Modal } from '@/components/ui/Modal';
+import { Input, Select } from '@/components/ui/Input';
 import { TableSkeleton } from '@/components/ui/Skeletons';
 import { MotionCard, MotionStack, MotionTabs } from '@/components/motion';
 import { useTimelineQuery } from '@/hooks/useDashboardData';
@@ -58,7 +59,12 @@ interface HistoryEntry {
 const STORAGE_KEY = 'devlinkhub-timeline-modules-v1';
 const COLLEGE_TYPE_OPTIONS = ['Engineering', 'Design', 'Open Track', 'Postgrad', 'Polytechnic'];
 const LOCATION_OPTIONS = ['India', 'Global Remote', 'Bengaluru', 'Delhi NCR', 'Hyderabad'];
-const TIMEZONE_OPTIONS = ['Asia/Kolkata (IST)', 'UTC', 'America/Los_Angeles (PST)', 'Europe/London (GMT)'];
+const TIMEZONE_OPTIONS = [
+  'Asia/Kolkata (IST)',
+  'UTC',
+  'America/Los_Angeles (PST)',
+  'Europe/London (GMT)',
+];
 
 const SortableModuleItem: React.FC<{
   mod: TimelineModule;
@@ -77,9 +83,9 @@ const SortableModuleItem: React.FC<{
       className={cn(
         'flex items-center gap-2 rounded-xl border p-2.5 transition',
         active
-          ? 'border-[#0A0A0A] bg-black/[0.06] dark:border-white/50 dark:bg-white/10'
-          : 'border-[var(--border-subtle)] bg-[var(--surface-2)]/50 hover:border-black/25',
-        isDragging && 'z-20 opacity-90 shadow-lg ring-2 ring-[#0A0A0A]/40'
+          ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
+          : 'border-[var(--border-subtle)] bg-[var(--surface-2)]/50 hover:border-[var(--border-hover)]',
+        isDragging && 'z-20 opacity-90 shadow-lg ring-2 ring-[var(--accent-primary)]/40'
       )}
     >
       <button
@@ -93,7 +99,7 @@ const SortableModuleItem: React.FC<{
       </button>
       <button type="button" onClick={onSelect} className="min-w-0 flex-1 text-left">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate font-heading text-[13px] font-bold text-[var(--text-primary)]">
+          <span className="truncate text-[13px] font-semibold text-[var(--text-primary)]">
             {index + 1}. {mod.title}
           </span>
           <StatusChip
@@ -101,7 +107,7 @@ const SortableModuleItem: React.FC<{
             tone={mod.status === 'Live' ? 'live' : mod.status === 'Completed' ? 'success' : 'neutral'}
           />
         </div>
-        <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
+        <p className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">
           {mod.maskDateAsTBA ? 'Date TBA' : `${mod.startDate} → ${mod.endDate}`}
         </p>
       </button>
@@ -124,8 +130,8 @@ const SortableFieldCard: React.FC<{
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/40 px-3 py-2.5',
-        isDragging && 'z-20 opacity-90 shadow-lg ring-2 ring-[#0A0A0A]/40'
+        'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/50 px-3 py-2.5',
+        isDragging && 'z-20 opacity-90 shadow-lg ring-2 ring-[var(--accent-primary)]/40'
       )}
     >
       <div className="flex items-center gap-2.5">
@@ -139,15 +145,17 @@ const SortableFieldCard: React.FC<{
           <GripVertical className="h-4 w-4" />
         </button>
         <div>
-          <p className="text-[13px] font-semibold text-[var(--text-primary)]">{field.label}</p>
-          <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">{field.type}</p>
+          <p className="text-[13px] font-medium text-[var(--text-primary)]">{field.label}</p>
+          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            {field.type}
+          </p>
         </div>
       </div>
 
       <div className="flex items-center gap-3">
         <label
           className={cn(
-            'inline-flex items-center gap-1.5 text-[12px] font-medium',
+            'inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-secondary)]',
             field.enabled ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
           )}
         >
@@ -156,7 +164,7 @@ const SortableFieldCard: React.FC<{
             disabled={!field.enabled}
             checked={field.required}
             onChange={onToggleRequired}
-            className="h-3.5 w-3.5 accent-[#0A0A0A]"
+            className="h-3.5 w-3.5 accent-[var(--accent-primary)]"
           />
           Required
         </label>
@@ -164,16 +172,16 @@ const SortableFieldCard: React.FC<{
           checked={field.enabled}
           onCheckedChange={onToggleEnabled}
           aria-label={`Enable ${field.label}`}
-          className="relative h-5 w-10 cursor-pointer rounded-full bg-zinc-300 data-[state=checked]:bg-[#0A0A0A] dark:bg-white/20 dark:data-[state=checked]:bg-zinc-400"
+          className="relative h-5 w-9 cursor-pointer rounded-full bg-[var(--border-strong)] transition-colors data-[state=checked]:bg-[var(--accent-primary)]"
         >
-          <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-5" />
+          <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-4" />
         </Switch.Root>
         {onDelete && (
           <button
             type="button"
             onClick={onDelete}
             aria-label={`Delete ${field.label}`}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--ink-3)] hover:bg-black/5 hover:text-[#B42318] dark:hover:bg-white/10"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -296,7 +304,10 @@ export const TimelinePage: React.FC = () => {
     const oldIndex = activeModule.fields.findIndex((f) => f.id === active.id);
     const newIndex = activeModule.fields.findIndex((f) => f.id === over.id);
     if (oldIndex < 0 || newIndex < 0) return;
-    updateActive({ fields: arrayMove(activeModule.fields, oldIndex, newIndex) }, 'Reordered form fields');
+    updateActive(
+      { fields: arrayMove(activeModule.fields, oldIndex, newIndex) },
+      'Reordered form fields'
+    );
   };
 
   const addCustomField = () => {
@@ -361,24 +372,25 @@ export const TimelinePage: React.FC = () => {
   const optionalFields = activeModule.fields.filter((f) => !f.locked);
 
   return (
-    <MotionStack className="space-y-4">
+    <MotionStack className="space-y-5">
       <PageHeader
         title="Event Roadmap"
-        subtitle="Drag-and-drop round builder, dynamic form fields, eligibility rules, and instant autosave."
-        nextStep="Reorder phases or edit submission deadlines."
+        subtitle="Configure event phases, submission forms, eligibility rules, and phase reminders with live autosave."
+        badge={
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11.5px] font-medium text-emerald-700 dark:text-emerald-300">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            {saveState}
+          </span>
+        }
         secondaryActions={
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#1F7A3D]/30 bg-[#1F7A3D]/10 px-2.5 text-[12px] font-semibold text-[#1F7A3D]">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              {saveState}
-            </span>
             <button
               type="button"
               onClick={handleUndo}
               disabled={historyPast.length === 0}
               aria-label="Undo edit"
               title="Undo"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink)] transition hover:bg-black/5 disabled:opacity-40 dark:hover:bg-white/10"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] transition hover:bg-[var(--surface-2)] disabled:opacity-40"
             >
               <Undo2 className="h-3.5 w-3.5" />
             </button>
@@ -388,7 +400,7 @@ export const TimelinePage: React.FC = () => {
               disabled={historyFuture.length === 0}
               aria-label="Redo edit"
               title="Redo"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink)] transition hover:bg-black/5 disabled:opacity-40 dark:hover:bg-white/10"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] transition hover:bg-[var(--surface-2)] disabled:opacity-40"
             >
               <Redo2 className="h-3.5 w-3.5" />
             </button>
@@ -410,11 +422,11 @@ export const TimelinePage: React.FC = () => {
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left Vertical Drag-to-Reorder Stepper */}
         <aside className="lg:col-span-4 xl:col-span-3">
-          <MotionCard interactive={false} className="data-card p-3.5 shadow-card-light dark:shadow-card-dark">
-            <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+          <MotionCard interactive={false} className="data-card p-3.5">
+            <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
               Modules (drag to reorder)
             </p>
             <DndContext
@@ -444,7 +456,7 @@ export const TimelinePage: React.FC = () => {
 
         {/* Right Tabs */}
         <section className="lg:col-span-8 xl:col-span-9">
-          <MotionCard interactive={false} className="data-card p-4 shadow-card-light dark:shadow-card-dark">
+          <MotionCard interactive={false} className="data-card p-4 sm:p-5">
             <MotionTabs<RightTab>
               layoutId="timeline-tab-pill"
               value={activeTab}
@@ -461,60 +473,62 @@ export const TimelinePage: React.FC = () => {
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
-                      <div className="mb-1 flex justify-between text-[12px] font-semibold">
-                        <span>Module Title</span>
+                      <div className="mb-1.5 flex justify-between text-[12.5px] font-medium">
+                        <span className="text-[var(--text-primary)]">Module Title</span>
                         <span className="tabular-nums text-[var(--text-muted)]">
                           {activeModule.title.length}/60
                         </span>
                       </div>
                       <div className="relative">
-                        <input
+                        <Input
                           maxLength={60}
                           disabled={activeModule.lockedTitle}
                           value={activeModule.title}
                           onChange={(e) => updateActive({ title: e.target.value }, 'Renamed phase')}
-                          className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 pr-9 text-[13px] font-medium disabled:opacity-70"
+                          className="h-9 pr-9"
                         />
                         {activeModule.lockedTitle && (
-                          <Lock className="absolute right-3 top-2.5 h-4 w-4 text-[#A15C00]" />
+                          <Lock className="absolute right-3 top-2.5 h-4 w-4 text-amber-600 dark:text-amber-400" />
                         )}
                       </div>
                       {activeModule.lockedTitle && (
                         <p className="mt-1 text-[12px] text-[var(--text-muted)]">
-                          Registration title is fixed once builder signups open.
+                          Registration title locks automatically once builder signups open.
                         </p>
                       )}
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-[12px] font-semibold">
+                      <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]">
                         Schedule &amp; Timezone ({activeModule.timezone})
                       </label>
                       <DateRangePicker
                         startDate={activeModule.startDate}
                         endDate={activeModule.endDate}
                         onChange={(s, e) => updateActive({ startDate: s, endDate: e }, 'Updated dates')}
-                        className="h-9 w-full justify-between"
+                        className="w-full justify-between"
                       />
-                      <div className="mt-2 flex items-center gap-2">
+                      <div className="mt-2.5 flex items-center gap-2">
                         <Switch.Root
                           checked={activeModule.maskDateAsTBA}
                           onCheckedChange={(checked) =>
                             updateActive({ maskDateAsTBA: checked }, 'Toggled TBA mask')
                           }
                           aria-label="Mask date as TBA"
-                          className="relative h-5 w-10 cursor-pointer rounded-full bg-zinc-300 data-[state=checked]:bg-[#0A0A0A] dark:bg-white/20 dark:data-[state=checked]:bg-zinc-400"
+                          className="relative h-5 w-9 cursor-pointer rounded-full bg-[var(--border-strong)] transition-colors data-[state=checked]:bg-[var(--accent-primary)]"
                         >
-                          <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-5" />
+                          <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-4" />
                         </Switch.Root>
-                        <span className="text-[12px] font-medium">Mask date as TBA</span>
+                        <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">
+                          Mask date as TBA
+                        </span>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <div className="mb-1 flex justify-between text-[12px] font-semibold">
-                      <span>Module Description</span>
+                    <div className="mb-1.5 flex justify-between text-[12.5px] font-medium">
+                      <span className="text-[var(--text-primary)]">Module Description</span>
                       <span className="tabular-nums text-[var(--text-muted)]">
                         {activeModule.descriptionHtml.replace(/<[^>]+>/g, '').length} chars
                       </span>
@@ -536,15 +550,17 @@ export const TimelinePage: React.FC = () => {
                 <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
                   <div className="space-y-4 xl:col-span-7">
                     <div>
-                      <h3 className="font-heading text-[13px] font-bold">Mandatory Fields (Locked)</h3>
+                      <h3 className="text-[13px] font-semibold text-[var(--text-primary)]">
+                        Mandatory Fields (Locked)
+                      </h3>
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
                         {mandatoryFields.map((f) => (
                           <div
                             key={f.id}
-                            className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/50 px-3 py-2 text-[12px] font-semibold"
+                            className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/50 px-3 py-2 text-[12.5px] font-medium text-[var(--text-primary)]"
                           >
                             <span className="flex items-center gap-1.5">
-                              <Lock className="h-3.5 w-3.5 text-[#A15C00]" />
+                              <Lock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                               {f.label}
                             </span>
                             <StatusChip label="Required" tone="success" />
@@ -554,7 +570,7 @@ export const TimelinePage: React.FC = () => {
                     </div>
 
                     <div>
-                      <h3 className="mb-2 font-heading text-[13px] font-bold">
+                      <h3 className="mb-2 text-[13px] font-semibold text-[var(--text-primary)]">
                         Optional &amp; Custom Fields (Drag to reorder)
                       </h3>
                       <DndContext
@@ -621,7 +637,7 @@ export const TimelinePage: React.FC = () => {
                       </DndContext>
 
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <input
+                        <Input
                           value={customFieldLabel}
                           onChange={(e) => setCustomFieldLabel(e.target.value)}
                           onKeyDown={(e) => {
@@ -631,19 +647,19 @@ export const TimelinePage: React.FC = () => {
                             }
                           }}
                           placeholder="Add custom field label..."
-                          className="h-9 min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-[13px]"
+                          className="h-9 min-w-0 flex-1"
                         />
-                        <select
+                        <Select
                           value={customFieldType}
                           onChange={(e) => setCustomFieldType(e.target.value as TimelineField['type'])}
                           aria-label="Custom field type"
-                          className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 text-[13px]"
+                          className="h-9 w-auto"
                         >
                           <option value="text">Text</option>
                           <option value="url">Link</option>
                           <option value="select">Dropdown</option>
                           <option value="file">File</option>
-                        </select>
+                        </Select>
                         <GradientButton type="button" size="sm" onClick={addCustomField}>
                           <Plus className="h-3.5 w-3.5" />
                           Add
@@ -656,45 +672,50 @@ export const TimelinePage: React.FC = () => {
                   <form
                     noValidate
                     onSubmit={handleTestPreviewSubmit}
-                    className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/50 p-3.5 xl:col-span-5"
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/50 p-4 xl:col-span-5"
                   >
-                    <div className="mb-2.5 flex items-center justify-between">
-                      <p className="font-heading text-[13px] font-bold">Live Form Preview</p>
+                    <div className="mb-3 flex items-center justify-between">
+                      <p className="text-[13px] font-semibold text-[var(--text-primary)]">
+                        Live Form Preview
+                      </p>
                       <button
                         type="button"
                         onClick={() => {
                           setPreviewValues({});
                           setPreviewErrors({});
                         }}
-                        className="text-[11px] font-semibold text-[var(--ink-3)] hover:text-[var(--ink)] hover:underline"
+                        className="text-[11.5px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline"
                       >
                         Reset preview
                       </button>
                     </div>
-                    <div className="space-y-2.5">
+                    <div className="space-y-3">
                       {activeModule.fields
                         .filter((f) => f.enabled)
                         .map((f) => (
                           <div key={f.id}>
-                            <label className="mb-1 block text-[12px] font-semibold">
-                              {f.label} {f.required && <span className="text-[#B42318]">*</span>}
+                            <label className="mb-1 block text-[12px] font-medium text-[var(--text-primary)]">
+                              {f.label}{' '}
+                              {f.required && (
+                                <span className="text-[var(--danger)]">*</span>
+                              )}
                             </label>
                             {f.type === 'select' ? (
-                              <select
+                              <Select
                                 value={previewValues[f.id] ?? ''}
                                 onChange={(e) => {
                                   const v = e.target.value;
                                   setPreviewValues((p) => ({ ...p, [f.id]: v }));
                                   setPreviewErrors((er) => ({ ...er, [f.id]: '' }));
                                 }}
-                                className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 text-[12.5px]"
+                                className="h-9"
                               >
                                 <option value="">Select {f.label}...</option>
                                 <option value="option-1">Option 1</option>
                                 <option value="option-2">Option 2</option>
-                              </select>
+                              </Select>
                             ) : (
-                              <input
+                              <Input
                                 type={f.type === 'url' ? 'url' : f.type === 'file' ? 'file' : 'text'}
                                 value={f.type === 'file' ? undefined : (previewValues[f.id] ?? '')}
                                 onChange={(e) => {
@@ -703,18 +724,18 @@ export const TimelinePage: React.FC = () => {
                                   setPreviewErrors((er) => ({ ...er, [f.id]: '' }));
                                 }}
                                 placeholder={`Enter ${f.label.toLowerCase()}...`}
-                                className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 text-[12.5px] file:mr-2 file:rounded-md file:border-0 file:bg-black/5 file:px-2 file:py-1 file:text-[11px] file:font-semibold"
+                                className="h-9 file:mr-2 file:rounded-md file:border-0 file:bg-[var(--surface-2)] file:px-2 file:py-1 file:text-[11px] file:font-medium"
                               />
                             )}
                             {previewErrors[f.id] && (
-                              <p className="mt-1 text-[11px] font-medium text-[#B42318]">
+                              <p className="mt-1 text-[11.5px] font-medium text-[var(--danger)]">
                                 {previewErrors[f.id]}
                               </p>
                             )}
                           </div>
                         ))}
                     </div>
-                    <GradientButton type="submit" size="sm" variant="outline" className="mt-3 w-full">
+                    <GradientButton type="submit" size="sm" variant="outline" className="mt-4 w-full">
                       Test Form Validation
                     </GradientButton>
                   </form>
@@ -723,10 +744,11 @@ export const TimelinePage: React.FC = () => {
 
               {activeTab === 'eligibility' && (
                 <div className="space-y-4">
-                  <div className="rounded-xl border border-black/10 bg-[var(--paper-2)] p-3.5 text-[13px] dark:border-white/10">
-                    <p className="font-heading font-bold">Eligibility Summary</p>
-                    <p className="mt-1 text-[var(--text-muted)]">
-                      Open to builders aged {activeModule.eligibility.minAge}–{activeModule.eligibility.maxAge} across{' '}
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/60 p-4 text-[13px]">
+                    <p className="font-semibold text-[var(--text-primary)]">Eligibility Summary</p>
+                    <p className="mt-1 text-[var(--text-secondary)]">
+                      Open to builders aged {activeModule.eligibility.minAge}–
+                      {activeModule.eligibility.maxAge} across{' '}
                       {activeModule.eligibility.collegeTypes.join(', ') || 'All tracks'} (
                       {activeModule.eligibility.locations.join(', ') || 'Anywhere'}), team size{' '}
                       {activeModule.eligibility.minTeamSize}–{activeModule.eligibility.maxTeamSize}.
@@ -735,8 +757,10 @@ export const TimelinePage: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <div>
-                      <label className="mb-1 block text-[12px] font-semibold">Min Age</label>
-                      <input
+                      <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-primary)]">
+                        Min Age
+                      </label>
+                      <Input
                         type="number"
                         min={13}
                         max={activeModule.eligibility.maxAge}
@@ -752,12 +776,14 @@ export const TimelinePage: React.FC = () => {
                             'Updated min age'
                           )
                         }
-                        className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-[13px]"
+                        className="h-9"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[12px] font-semibold">Max Age</label>
-                      <input
+                      <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-primary)]">
+                        Max Age
+                      </label>
+                      <Input
                         type="number"
                         min={activeModule.eligibility.minAge}
                         max={99}
@@ -767,18 +793,23 @@ export const TimelinePage: React.FC = () => {
                             {
                               eligibility: {
                                 ...activeModule.eligibility,
-                                maxAge: Math.max(activeModule.eligibility.minAge, Number(e.target.value) || 18),
+                                maxAge: Math.max(
+                                  activeModule.eligibility.minAge,
+                                  Number(e.target.value) || 18
+                                ),
                               },
                             },
                             'Updated max age'
                           )
                         }
-                        className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-[13px]"
+                        className="h-9"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[12px] font-semibold">Min Team Size</label>
-                      <input
+                      <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-primary)]">
+                        Min Team Size
+                      </label>
+                      <Input
                         type="number"
                         min={1}
                         max={activeModule.eligibility.maxTeamSize}
@@ -794,12 +825,14 @@ export const TimelinePage: React.FC = () => {
                             'Updated min team size'
                           )
                         }
-                        className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-[13px]"
+                        className="h-9"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[12px] font-semibold">Max Team Size</label>
-                      <input
+                      <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-primary)]">
+                        Max Team Size
+                      </label>
+                      <Input
                         type="number"
                         min={activeModule.eligibility.minTeamSize}
                         max={10}
@@ -818,13 +851,15 @@ export const TimelinePage: React.FC = () => {
                             'Updated max team size'
                           )
                         }
-                        className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-[13px]"
+                        className="h-9"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <p className="mb-1.5 text-[12px] font-semibold">Eligible Tracks</p>
+                    <p className="mb-2 text-[12px] font-medium text-[var(--text-primary)]">
+                      Eligible Tracks
+                    </p>
                     <div className="flex flex-wrap gap-1.5">
                       {COLLEGE_TYPE_OPTIONS.map((ct) => {
                         const selected = activeModule.eligibility.collegeTypes.includes(ct);
@@ -842,10 +877,10 @@ export const TimelinePage: React.FC = () => {
                               );
                             }}
                             className={cn(
-                              'rounded-full px-3 py-1 text-[12px] font-semibold transition',
+                              'rounded-full px-3 py-1 text-[12px] font-medium transition',
                               selected
-                                ? 'bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]'
-                                : 'border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--ink-2)]'
+                                ? 'bg-[var(--accent-primary)] text-white'
+                                : 'border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                             )}
                           >
                             {ct}
@@ -856,7 +891,9 @@ export const TimelinePage: React.FC = () => {
                   </div>
 
                   <div>
-                    <p className="mb-1.5 text-[12px] font-semibold">Allowed Regions</p>
+                    <p className="mb-2 text-[12px] font-medium text-[var(--text-primary)]">
+                      Allowed Regions
+                    </p>
                     <div className="flex flex-wrap gap-1.5">
                       {LOCATION_OPTIONS.map((loc) => {
                         const selected = activeModule.eligibility.locations.includes(loc);
@@ -874,10 +911,10 @@ export const TimelinePage: React.FC = () => {
                               );
                             }}
                             className={cn(
-                              'rounded-full px-3 py-1 text-[12px] font-semibold transition',
+                              'rounded-full px-3 py-1 text-[12px] font-medium transition',
                               selected
-                                ? 'bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]'
-                                : 'border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--ink-2)]'
+                                ? 'bg-[var(--accent-primary)] text-white'
+                                : 'border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                             )}
                           >
                             {loc}
@@ -890,10 +927,12 @@ export const TimelinePage: React.FC = () => {
               )}
 
               {activeTab === 'communication' && (
-                <div className="space-y-3.5">
+                <div className="space-y-4">
                   <div>
-                    <label className="mb-1 block text-[12px] font-semibold">Confirmation Subject</label>
-                    <input
+                    <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]">
+                      Confirmation Subject
+                    </label>
+                    <Input
                       value={activeModule.communication.confirmationSubject}
                       onChange={(e) =>
                         updateActive(
@@ -906,12 +945,14 @@ export const TimelinePage: React.FC = () => {
                           'Edited confirmation subject'
                         )
                       }
-                      className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-[13px]"
+                      className="h-9"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[12px] font-semibold">Reminder Subject</label>
-                    <input
+                    <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]">
+                      Reminder Subject
+                    </label>
+                    <Input
                       value={activeModule.communication.reminderSubject}
                       onChange={(e) =>
                         updateActive(
@@ -924,15 +965,15 @@ export const TimelinePage: React.FC = () => {
                           'Edited reminder subject'
                         )
                       }
-                      className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-[13px]"
+                      className="h-9"
                     />
                   </div>
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                      <label className="mb-1 block text-[12px] font-semibold">
+                      <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]">
                         Send Deadline Reminder (hours before)
                       </label>
-                      <input
+                      <Input
                         type="number"
                         min={1}
                         max={168}
@@ -948,7 +989,7 @@ export const TimelinePage: React.FC = () => {
                             'Updated reminder schedule'
                           )
                         }
-                        className="h-9 w-40 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-[13px]"
+                        className="h-9 w-40"
                       />
                     </div>
                     <GradientButton
@@ -972,8 +1013,10 @@ export const TimelinePage: React.FC = () => {
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block text-[12px] font-semibold">Module Status</label>
-                      <select
+                      <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]">
+                        Module Status
+                      </label>
+                      <Select
                         value={activeModule.status}
                         onChange={(e) =>
                           updateActive(
@@ -981,32 +1024,34 @@ export const TimelinePage: React.FC = () => {
                             `Changed status to ${e.target.value}`
                           )
                         }
-                        className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-[13px] font-semibold"
+                        className="h-9"
                       >
                         <option value="Not started">Not started</option>
                         <option value="Live">Live</option>
                         <option value="Completed">Completed</option>
-                      </select>
+                      </Select>
                     </div>
                     <div>
-                      <label className="mb-1 block text-[12px] font-semibold">Phase Timezone</label>
-                      <select
+                      <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]">
+                        Phase Timezone
+                      </label>
+                      <Select
                         value={activeModule.timezone}
                         onChange={(e) =>
                           updateActive({ timezone: e.target.value }, 'Updated timezone')
                         }
-                        className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-[13px] font-semibold"
+                        className="h-9"
                       >
                         {TIMEZONE_OPTIONS.map((tz) => (
                           <option key={tz} value={tz}>
                             {tz}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
                     <GradientButton
                       type="button"
                       size="sm"
@@ -1057,10 +1102,10 @@ export const TimelinePage: React.FC = () => {
                 setActiveId(m.id);
                 setPreviewTimelineOpen(false);
               }}
-              className="w-full rounded-xl border border-[var(--border-subtle)] p-3.5 text-left transition hover:bg-black/5 dark:hover:bg-white/5"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3.5 text-left transition hover:bg-[var(--surface-hover)]"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="font-heading text-sm font-bold">
+                <p className="text-[13.5px] font-semibold text-[var(--text-primary)]">
                   Stage {idx + 1}: {m.title}
                 </p>
                 <StatusChip
@@ -1083,14 +1128,14 @@ export const TimelinePage: React.FC = () => {
         title="Timeline Version History"
         subtitle="Recent autosaved snapshots"
       >
-        <div className="space-y-2.5 text-sm">
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/40 p-3.5">
-            <p className="font-semibold">Current Version ({saveState})</p>
+        <div className="space-y-2.5 text-[13px]">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/60 p-3.5">
+            <p className="font-semibold text-[var(--text-primary)]">Current Version ({saveState})</p>
             <p className="text-[12px] text-[var(--text-muted)]">{modules.length} configured phases</p>
           </div>
           {historyPast.length === 0 ? (
-            <p className="py-4 text-center text-[13px] text-[var(--text-muted)]">
-              Make an edit to record snapshots here.
+            <p className="py-6 text-center text-[13px] text-[var(--text-muted)]">
+              Nothing recorded yet. Edit any phase to create snapshots here.
             </p>
           ) : (
             [...historyPast].reverse().map((entry, revIdx) => {
@@ -1098,11 +1143,13 @@ export const TimelinePage: React.FC = () => {
               return (
                 <div
                   key={`${entry.time}-${actualIdx}`}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] p-3"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3"
                 >
                   <div>
-                    <p className="text-[13px] font-semibold">{entry.label}</p>
-                    <p className="text-[11px] text-[var(--text-muted)]">Saved at {entry.time}</p>
+                    <p className="text-[13px] font-medium text-[var(--text-primary)]">
+                      {entry.label}
+                    </p>
+                    <p className="text-[11.5px] text-[var(--text-muted)]">Saved at {entry.time}</p>
                   </div>
                   <GradientButton
                     size="sm"
@@ -1147,17 +1194,21 @@ export const TimelinePage: React.FC = () => {
             setAddModuleOpen(false);
             toast.success(`Added "${created.title}"`);
           }}
-          className="space-y-3"
+          className="space-y-4"
         >
-          <input
+          <Input
             required
             value={newModTitle}
             onChange={(e) => setNewModTitle(e.target.value)}
             placeholder="e.g., Mentor Office Hours"
-            className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 text-[13px]"
           />
           <div className="flex justify-end gap-2">
-            <GradientButton variant="outline" size="sm" type="button" onClick={() => setAddModuleOpen(false)}>
+            <GradientButton
+              variant="outline"
+              size="sm"
+              type="button"
+              onClick={() => setAddModuleOpen(false)}
+            >
               Cancel
             </GradientButton>
             <GradientButton size="sm" type="submit">

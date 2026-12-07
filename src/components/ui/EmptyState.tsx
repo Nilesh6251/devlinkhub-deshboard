@@ -19,8 +19,8 @@ interface EmptyStateProps {
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
-  title = 'No Records Found',
-  description = 'Try adjusting your search query or filters, or add a new record to get started.',
+  title = 'Nothing here yet',
+  description = 'New records will appear here once they are added, or try loosening your search filters.',
   action,
   icon,
   className,
@@ -37,7 +37,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       animate="animate"
       onAnimationComplete={(def) => clearFilterOnComplete(rootRef.current, def)}
       className={cn(
-        'flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-card)] px-6 py-14 text-center',
+        'flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-card)] px-6 py-12 text-center',
         className
       )}
     >
@@ -45,13 +45,15 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         ref={iconRef}
         variants={reduced ? REDUCED_FADE_VARIANTS : zoomPop}
         onAnimationComplete={(def) => clearFilterOnComplete(iconRef.current, def)}
-        className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[#F4F4F5] text-[#0A0A0A] dark:bg-white/10 dark:text-white"
+        className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--text-secondary)]"
       >
-        {icon || <FolderSearch className="h-8 w-8" />}
+        {icon || <FolderSearch className="h-5 w-5" />}
       </m.div>
-      <h3 className="font-heading text-lg font-bold text-[var(--text-primary)]">{title}</h3>
-      <p className="mt-1.5 max-w-md text-[15px] text-[var(--text-muted)]">{description}</p>
-      {action && <div className="mt-5">{action}</div>}
+      <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">{title}</h3>
+      <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-[var(--text-muted)]">
+        {description}
+      </p>
+      {action && <div className="mt-4">{action}</div>}
     </m.div>
   );
 };

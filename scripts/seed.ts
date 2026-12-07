@@ -90,21 +90,21 @@ const buckets: ActionBucket[] = [
   {
     id: 'bkt-hybrid',
     name: 'Hybrid Finals Pool',
-    color: '#0A0A0A',
+    color: '#4F46E5',
     moduleAccess: 'All Modules',
     description: 'Verified squads eligible for both online evaluation and Bengaluru demo day.',
   },
   {
     id: 'bkt-shortlist',
     name: 'Round 2 Shortlist',
-    color: '#22C55E',
+    color: '#0891B2',
     moduleAccess: 'Submission, Finale',
     description: 'Teams advancing to jury presentation & mentor office hours.',
   },
   {
     id: 'bkt-pending',
     name: 'Needs Submission Nudge',
-    color: '#F59E0B',
+    color: '#D97706',
     moduleAccess: 'Registration, Submission',
     description: 'Formed teams that have not uploaded a prototype repository yet.',
   },
@@ -332,10 +332,10 @@ const funnel: FunnelStep[] = [
 ];
 
 const gender: GenderMetric[] = [
-  { label: 'Male', value: Math.round(TOTAL_REGISTRATIONS * 0.62), percentage: 62.0, color: '#0A0A0A' },
-  { label: 'Female', value: Math.round(TOTAL_REGISTRATIONS * 0.31), percentage: 31.0, color: '#52525B' },
-  { label: 'Non-binary', value: Math.round(TOTAL_REGISTRATIONS * 0.04), percentage: 4.0, color: '#A1A1AA' },
-  { label: 'Prefer not to say', value: Math.round(TOTAL_REGISTRATIONS * 0.03), percentage: 3.0, color: '#D4D4D8' },
+  { label: 'Male', value: Math.round(TOTAL_REGISTRATIONS * 0.62), percentage: 62.0, color: '#4F46E5' },
+  { label: 'Female', value: Math.round(TOTAL_REGISTRATIONS * 0.31), percentage: 31.0, color: '#0891B2' },
+  { label: 'Non-binary', value: Math.round(TOTAL_REGISTRATIONS * 0.04), percentage: 4.0, color: '#64748B' },
+  { label: 'Prefer not to say', value: Math.round(TOTAL_REGISTRATIONS * 0.03), percentage: 3.0, color: '#CBD5E1' },
 ];
 
 const states: StateMetric[] = INDIAN_STATES.map((s) => ({
@@ -358,10 +358,10 @@ const colleges: CollegeMetric[] = COLLEGES.map((c, idx) => ({
 }));
 
 const occupations: BreakdownItem[] = [
-  { label: 'College Student', count: Math.round(TOTAL_REGISTRATIONS * 0.56), percentage: 56, color: '#0A0A0A' },
-  { label: 'Working Professional', count: Math.round(TOTAL_REGISTRATIONS * 0.24), percentage: 24, color: '#52525B' },
-  { label: 'Startup Founder', count: Math.round(TOTAL_REGISTRATIONS * 0.11), percentage: 11, color: '#71717A' },
-  { label: 'Freelancer', count: Math.round(TOTAL_REGISTRATIONS * 0.09), percentage: 9, color: '#A1A1AA' },
+  { label: 'College Student', count: Math.round(TOTAL_REGISTRATIONS * 0.56), percentage: 56, color: '#4F46E5' },
+  { label: 'Working Professional', count: Math.round(TOTAL_REGISTRATIONS * 0.24), percentage: 24, color: '#0891B2' },
+  { label: 'Startup Founder', count: Math.round(TOTAL_REGISTRATIONS * 0.11), percentage: 11, color: '#64748B' },
+  { label: 'Freelancer', count: Math.round(TOTAL_REGISTRATIONS * 0.09), percentage: 9, color: '#94A3B8' },
 ];
 
 const branches: BreakdownItem[] = [
@@ -657,9 +657,9 @@ const liveActivity: LiveActivityEvent[] = [
 ];
 
 const certificateTemplates: CertificateTemplate[] = [
-  { id: 'cert-winner', name: 'Grand Winner Gold', accent: '#0A0A0A', subtitle: 'First Place Distinction' },
-  { id: 'cert-finalist', name: 'Finalist Ribbon', accent: '#27272A', subtitle: 'Top 24 National Finalists' },
-  { id: 'cert-participant', name: 'Builder Participation', accent: '#52525B', subtitle: 'Verified Hackathon Builder' },
+  { id: 'cert-winner', name: 'Grand Winner Distinction', accent: '#4F46E5', subtitle: 'First Place Distinction' },
+  { id: 'cert-finalist', name: 'Finalist Ribbon', accent: '#0891B2', subtitle: 'Top 24 National Finalists' },
+  { id: 'cert-participant', name: 'Builder Participation', accent: '#0F172A', subtitle: 'Verified Hackathon Builder' },
 ];
 
 const coOrganizers: CoOrganizerMember[] = [

@@ -8,18 +8,18 @@ interface KpiSparklineProps {
 
 export const KpiSparkline: React.FC<KpiSparklineProps> = ({
   data,
-  stroke = '#FFFFFF',
+  stroke = '#4F46E5',
 }) => {
   const points = data.map((val, idx) => ({ idx, val }));
   return (
-    <div className="h-10 w-24">
+    <div className="h-8 w-20 shrink-0">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points}>
           <Line
             type="monotone"
             dataKey="val"
             stroke={stroke}
-            strokeWidth={2}
+            strokeWidth={1.75}
             dot={false}
             isAnimationActive={false}
           />

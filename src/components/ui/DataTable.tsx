@@ -98,7 +98,7 @@ export function DataTable<TData>({
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => (density === 'compact' ? 38 : 48),
+    estimateSize: () => (density === 'compact' ? 40 : 52),
     overscan: 10,
   });
 
@@ -114,10 +114,10 @@ export function DataTable<TData>({
     );
   }
 
-  const cellPad = density === 'compact' ? 'px-2.5 py-1.5' : 'px-3 py-2.5';
+  const cellPad = density === 'compact' ? 'px-3.5 py-2' : 'px-4 py-3';
 
   return (
-    <div className="overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-card-light dark:shadow-card-dark">
+    <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-saas">
       {/* Mobile Stacked Card View */}
       {mobileCardRender && (
         <div className="divide-y divide-[var(--border-subtle)] md:hidden">
@@ -127,7 +127,8 @@ export function DataTable<TData>({
               onClick={() => onRowClick?.(item)}
               style={idx < 10 ? { animationDelay: `${idx * 25}ms` } : undefined}
               className={cn(
-                'p-3 transition hover:bg-black/[0.04] dark:hover:bg-white/[0.04]',
+                'p-3.5 transition-colors hover:bg-[var(--surface-hover)]',
+                onRowClick && 'cursor-pointer',
                 idx < 10 && 'animate-table-row-in'
               )}
             >
@@ -141,7 +142,7 @@ export function DataTable<TData>({
       <div
         ref={parentRef}
         className={cn(
-          'max-h-[500px] overflow-auto',
+          'max-h-[540px] overflow-auto',
           mobileCardRender ? 'hidden md:block' : 'block'
         )}
       >
@@ -157,7 +158,7 @@ export function DataTable<TData>({
                       key={header.id}
                       scope="col"
                       className={cn(
-                        'whitespace-nowrap px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]',
+                        'whitespace-nowrap px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]',
                         stickyFirstColumn && colIdx === 0 && 'sticky left-0 z-30 bg-[var(--surface-2)]'
                       )}
                     >
@@ -165,15 +166,15 @@ export function DataTable<TData>({
                         <button
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
-                          className="inline-flex min-h-[28px] items-center gap-1 transition hover:text-[var(--text-primary)]"
+                          className="inline-flex min-h-[26px] items-center gap-1.5 transition-colors hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:text-[var(--text-primary)]"
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {sorted === 'asc' ? (
-                            <ArrowUp className="h-3.5 w-3.5 text-[var(--ink)]" />
+                            <ArrowUp className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                           ) : sorted === 'desc' ? (
-                            <ArrowDown className="h-3.5 w-3.5 text-[var(--ink)]" />
+                            <ArrowDown className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                           ) : (
-                            <ArrowUpDown className="h-3.5 w-3.5 opacity-50" />
+                            <ArrowUpDown className="h-3 w-3 opacity-45" />
                           )}
                         </button>
                       ) : (
@@ -206,7 +207,7 @@ export function DataTable<TData>({
                       width: '100%',
                     }}
                     className={cn(
-                      'flex items-center border-b border-[var(--border-subtle)] transition-colors hover:bg-brand-azure/[0.05]',
+                      'flex items-center border-b border-[var(--border-subtle)] transition-colors hover:bg-[var(--surface-hover)]',
                       onRowClick && 'cursor-pointer'
                     )}
                   >
@@ -221,45 +222,60 @@ export function DataTable<TData>({
             </tbody>
           ) : (
             <tbody
-              key={firstPageLoad ? 'initial' : `${sorting.map((s) => s.id + s.desc).join('-')}-${rows.length}-${rows[0]?.id ?? ''}`}
+              key={
+                firstPageLoad
+                  ? 'initial'
+                  : `${sorting.map((s) => s.id + s.desc).join('-')}-${rows.length}-${rows[0]?.id ?? ''}`
+              }
               className={cn(
                 'divide-y divide-[var(--border-subtle)]',
                 !firstPageLoad && 'animate-table-crossfade'
               )}
             >
-              {rows.map((row, idx) => (
-                <tr
-                  key={row.id}
-                  tabIndex={onRowClick ? 0 : undefined}
-                  onClick={() => onRowClick?.(row.original)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && onRowClick) onRowClick(row.original);
-                  }}
-                  style={firstPageLoad && idx < 10 ? { animationDelay: `${idx * 25}ms` } : undefined}
-                  className={cn(
-                    'transition-colors duration-150 hover:bg-brand-azure/[0.05] focus-visible:bg-brand-azure/10 focus-visible:outline-none',
-                    firstPageLoad && idx < 10 && 'animate-table-row-in',
-                    idx % 2 === 1 && 'bg-[var(--surface-2)]/35',
-                    row.getIsSelected() && 'bg-brand-azure/10',
-                    onRowClick && 'cursor-pointer'
-                  )}
-                >
-                  {row.getVisibleCells().map((cell, colIdx) => (
-                    <td
-                      key={cell.id}
-                      className={cn(
-                        'whitespace-nowrap text-[var(--text-primary)]',
-                        cellPad,
-                        stickyFirstColumn &&
-                        colIdx === 0 &&
-                        'sticky left-0 z-10 bg-[var(--surface-card)]'
-                      )}
-                    >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              {rows.map((row, idx) => {
+                const selected = row.getIsSelected();
+                return (
+                  <tr
+                    key={row.id}
+                    tabIndex={onRowClick ? 0 : undefined}
+                    onClick={() => onRowClick?.(row.original)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && onRowClick) onRowClick(row.original);
+                    }}
+                    style={
+                      firstPageLoad && idx < 10
+                        ? { animationDelay: `${idx * 22}ms` }
+                        : undefined
+                    }
+                    className={cn(
+                      'group transition-colors duration-100 hover:bg-[var(--surface-hover)] focus-visible:bg-[var(--surface-hover)] focus-visible:outline-none',
+                      firstPageLoad && idx < 10 && 'animate-table-row-in',
+                      selected && 'bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)]',
+                      onRowClick && 'cursor-pointer'
+                    )}
+                  >
+                    {row.getVisibleCells().map((cell, colIdx) => (
+                      <td
+                        key={cell.id}
+                        className={cn(
+                          'whitespace-nowrap text-[var(--text-primary)]',
+                          cellPad,
+                          stickyFirstColumn &&
+                            colIdx === 0 &&
+                            cn(
+                              'sticky left-0 z-10 transition-colors duration-100',
+                              selected
+                                ? 'bg-[var(--surface-2)]'
+                                : 'bg-[var(--surface-card)] group-hover:bg-[var(--surface-hover)]'
+                            )
+                        )}
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
             </tbody>
           )}
         </table>

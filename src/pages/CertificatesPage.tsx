@@ -3,6 +3,7 @@ import { Award, Download, Mail, QrCode } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { GradientButton } from '@/components/ui/GradientButton';
+import { Select } from '@/components/ui/Input';
 import { MotionCard, MotionStack } from '@/components/motion';
 import { DEFAULT_CERTIFICATE_TEMPLATES } from '@/data/metadata';
 import { useCertificatesQuery } from '@/hooks/useDashboardData';
@@ -28,91 +29,107 @@ export const CertificatesPage: React.FC = () => {
         `https://devlinkhub.dev/verify/DLH-2026-${i + 1}`,
       ])
     );
-    toast.success('Certificate ZIP/manifest generated with QR verification IDs');
+    toast.success('Certificate manifest generated with QR verification IDs');
   };
 
   return (
-    <MotionStack className="space-y-6">
+    <MotionStack className="space-y-5">
       <PageHeader
         title="Certificates"
-        subtitle="Design verified DevLinkHub credentials with QR verification, bulk export, and email dispatch."
-        nextStep="Choose a credential template and download the QR manifest."
+        subtitle="Design verified DevLinkHub credentials with QR verification, batch manifests, and email dispatch."
         secondaryActions={
           <GradientButton variant="outline" onClick={handleBulkExport}>
-            <Download className="h-4 w-4" />
+            <Download className="h-3.5 w-3.5" />
             Download Batch Pack
           </GradientButton>
         }
         action={
           <GradientButton onClick={() => toast.success(`Sent certificates to ${recipientScope}`)}>
-            <Mail className="h-4 w-4" />
+            <Mail className="h-3.5 w-3.5" />
             Send by Email
           </GradientButton>
         }
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <MotionCard interactive={false} className="saas-card space-y-4 p-5 lg:col-span-4">
-          <h2 className="font-heading text-base font-bold">Template Picker</h2>
-          <div className="space-y-2.5">
-            {templates.map((tpl) => (
-              <button
-                key={tpl.id}
-                type="button"
-                onClick={() => setSelectedTpl(tpl)}
-                className={cn(
-                  'flex w-full items-center justify-between rounded-xl border p-3.5 text-left transition',
-                  selectedTpl.id === tpl.id
-                    ? 'border-[#0A0A0A] bg-[#F4F4F5]'
-                    : 'border-[var(--border-subtle)]'
-                )}
-              >
-                <div>
-                  <p className="font-heading text-sm font-bold">{tpl.name}</p>
-                  <p className="text-[13px] text-[var(--text-muted)]">{tpl.subtitle}</p>
-                </div>
-                <span className="h-4 w-4 rounded-full" style={{ backgroundColor: tpl.accent }} />
-              </button>
-            ))}
+          <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">Template Picker</h2>
+          <div className="space-y-2">
+            {templates.map((tpl) => {
+              const active = selectedTpl.id === tpl.id;
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => setSelectedTpl(tpl)}
+                  className={cn(
+                    'flex w-full items-center justify-between rounded-xl border p-3.5 text-left transition',
+                    active
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--surface-2)]/40 hover:border-[var(--border-hover)]'
+                  )}
+                >
+                  <div>
+                    <p className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+                      {tpl.name}
+                    </p>
+                    <p className="text-[12px] text-[var(--text-muted)]">{tpl.subtitle}</p>
+                  </div>
+                  <span
+                    className="h-3.5 w-3.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: tpl.accent }}
+                  />
+                </button>
+              );
+            })}
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[13px] font-semibold">Recipient Cohort</label>
-            <select
+            <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--text-primary)]">
+              Recipient Cohort
+            </label>
+            <Select
               value={recipientScope}
               onChange={(e) => setRecipientScope(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[#FAFAFA] px-3 text-sm"
             >
               <option>All Finalist Teams (24)</option>
               <option>All Submitted Teams (294)</option>
               <option>All Verified Builders (1,240)</option>
-            </select>
+            </Select>
           </div>
         </MotionCard>
 
-        {/* Live Certificate Preview with QR Verification */}
-        <MotionCard className="saas-card p-6 lg:col-span-8">
-          <div className="relative overflow-hidden rounded-2xl border-2 border-[#0A0A0A] bg-white p-8 text-center text-[#0A0A0A] sm:p-10">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0A0A0A] to-[#52525B] text-white">
-              <Award className="h-7 w-7" />
+        {/* Live Certificate Preview */}
+        <MotionCard interactive={false} className="saas-card p-6 lg:col-span-8">
+          <div
+            className="relative overflow-hidden rounded-xl border-2 bg-white p-8 text-center text-slate-900 shadow-sm sm:p-10"
+            style={{ borderColor: selectedTpl.accent }}
+          >
+            <div
+              className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl text-white shadow-sm"
+              style={{ backgroundColor: selectedTpl.accent }}
+            >
+              <Award className="h-6 w-6" />
             </div>
-            <p className="text-[13px] font-bold uppercase tracking-[0.22em] text-[#0A0A0A]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">
               DevLinkHub Official Credential
             </p>
-            <h3 className="mt-3 font-heading text-2xl font-extrabold sm:text-3xl">
+            <h3 className="mt-3 text-[24px] font-semibold tracking-tight text-slate-950 sm:text-[28px]">
               Certificate of {selectedTpl.name}
             </h3>
-            <p className="mt-2 text-sm text-[#3F3F46]">Proudly presented to</p>
-            <p className="mt-2 font-heading text-2xl font-bold text-[#0A0A0A]">
-              {finalistTeams[0]?.leaderName ?? 'Aarav Deshmukh'} · {finalistTeams[0]?.name ?? 'BuildForge'}
+            <p className="mt-2 text-[13.5px] text-slate-600">Proudly presented to</p>
+            <p className="mt-2 text-[22px] font-semibold text-slate-950">
+              {finalistTeams[0]?.leaderName ?? 'Aarav Deshmukh'} ·{' '}
+              {finalistTeams[0]?.name ?? 'BuildForge'}
             </p>
-            <p className="mx-auto mt-3 max-w-md text-sm text-[#3F3F46]">
-              For outstanding engineering execution during {DASHBOARD_CONFIG.DEFAULT_INITIATIVE_NAME}.
+            <p className="mx-auto mt-3 max-w-md text-[13.5px] leading-relaxed text-slate-600">
+              For outstanding engineering execution during{' '}
+              {DASHBOARD_CONFIG.DEFAULT_INITIATIVE_NAME}.
             </p>
-            <div className="mt-8 flex items-center justify-between border-t border-[#E4E4E7] pt-4 text-[13px] text-[#3F3F46]">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-[12.5px] text-slate-600">
               <span>{DASHBOARD_CONFIG.ORGANIZER.name}, Lead Organizer</span>
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] px-2.5 py-1 font-semibold text-[#0A0A0A]">
-                <QrCode className="h-4 w-4 text-[#0A0A0A]" />
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[12px] font-medium text-slate-800">
+                <QrCode className="h-3.5 w-3.5 text-slate-700" />
                 Verify: DLH-2026-001
               </span>
             </div>

@@ -21,7 +21,7 @@ export const AvatarStack: React.FC<AvatarStackProps> = ({ names, max = 4 }) => {
         />
       ))}
       {overflow > 0 && (
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F4F5] text-[13px] font-bold text-[#0A0A0A] ring-2 ring-[var(--surface-card)] dark:bg-white/15 dark:text-white">
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-2)] text-[11px] font-semibold text-[var(--text-secondary)] ring-2 ring-[var(--surface-card)]">
           +{overflow}
         </span>
       )}

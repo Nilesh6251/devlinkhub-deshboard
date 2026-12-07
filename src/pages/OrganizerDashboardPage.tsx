@@ -1,32 +1,35 @@
-import React, { useEffect, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { format } from 'date-fns';
 import {
-  Activity,
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
   ArrowRight,
-  Award,
+  CalendarClock,
   CheckCircle2,
   Circle,
-  Clock,
   Eye,
   FileCheck2,
-  FileText,
-  Mail,
-  Terminal,
+  MailOpen,
   UserCheck,
   UserPlus,
   Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Avatar } from '@/components/ui/Avatar';
 import { GradientButton } from '@/components/ui/GradientButton';
 import { StatCard } from '@/components/ui/StatCard';
+import { ChartCard } from '@/components/ui/ChartCard';
 import { StatusChip } from '@/components/ui/StatusChip';
-import { Modal } from '@/components/ui/Modal';
-import { Gauge, StickyNote } from '@/components/skeuo';
+import { Skeleton } from '@/components/ui/Skeletons';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { ChartTooltip } from '@/components/shared/ChartTooltip';
+import { Gauge, Segmented } from '@/components/skeuo';
 import {
   MotionCard,
   MotionItem,
@@ -34,549 +37,567 @@ import {
   MotionListItem,
   MotionStack,
 } from '@/components/motion';
-import { useLiveActivityQuery } from '@/hooks/useDashboardData';
-import { useAppStore } from '@/store/useAppStore';
+import {
+  useAnalyticsQuery,
+  useEvaluatorsQuery,
+  useLiveActivityQuery,
+  useParticipantsQuery,
+} from '@/hooks/useDashboardData';
 import { DASHBOARD_CONFIG, FIXED_INITIATIVE } from '@/data/config';
-import { downloadCSV, formatNumber, getGreeting } from '@/lib/utils';
-
-const profileSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  email: z.string().email('Valid email required'),
-  city: z.string().min(2, 'City is required'),
-});
-
-type ProfileFormValues = z.infer<typeof profileSchema>;
+import { useMotionPrefs } from '@/lib/motion';
+import { cn, formatNumber } from '@/lib/utils';
 
 const initialChecklist = [
   { id: 'ck-1', label: 'Verify organizer identity & domain', done: true },
   { id: 'ck-2', label: 'Publish registration & submission timeline', done: true },
-  { id: 'ck-3', label: 'Invite jury evaluators & auto-balance squads', done: true },
+  { id: 'ck-3', label: 'Invite jury evaluators & balance squads', done: true },
   { id: 'ck-4', label: 'Send prototype reminder to pending squads', done: false },
   { id: 'ck-5', label: 'Enable GitHub repo webhook telemetry', done: false },
 ];
 
-const FUNNEL_STEPS = [
-  { label: 'Page Visits', count: DASHBOARD_CONFIG.COUNTS.PAGE_VISITS, pct: 100 },
-  { label: 'Registered Builders', count: DASHBOARD_CONFIG.COUNTS.TOTAL_REGISTRATIONS, pct: 74 },
-  { label: 'Squads Formed', count: DASHBOARD_CONFIG.COUNTS.TEAMS_FORMED, pct: 58 },
-  { label: 'Submitted Repos', count: DASHBOARD_CONFIG.COUNTS.TOTAL_SUBMISSIONS, pct: 46 },
-];
+type SeriesRange = '7D' | '14D' | '30D';
+
+const ACTIVITY_META = {
+  registration: { label: 'Signup', tone: 'info' as const, icon: UserPlus },
+  team: { label: 'Squad', tone: 'brand' as const, icon: Users },
+  submission: { label: 'Submission', tone: 'success' as const, icon: FileCheck2 },
+  email: { label: 'Campaign', tone: 'neutral' as const, icon: MailOpen },
+};
 
 export const OrganizerDashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const organizer = useAppStore((s) => s.organizer);
-  const updateOrganizer = useAppStore((s) => s.updateOrganizer);
-  const setTourOpen = useAppStore((s) => s.setTourOpen);
-  const { data: liveEvents = [] } = useLiveActivityQuery(FIXED_INITIATIVE.id);
+  const { reduced } = useMotionPrefs();
 
+  const { data: analytics, isLoading: analyticsLoading } = useAnalyticsQuery(FIXED_INITIATIVE.id);
+  const { data: liveEvents = [], isLoading: activityLoading } = useLiveActivityQuery(
+    FIXED_INITIATIVE.id
+  );
+  const { data: evaluators = [] } = useEvaluatorsQuery(FIXED_INITIATIVE.id);
+  const { data: participants = [] } = useParticipantsQuery(FIXED_INITIATIVE.id);
+
+  const [seriesRange, setSeriesRange] = useState<SeriesRange>('30D');
   const [checklist, setChecklist] = useState(initialChecklist);
-  const [editProfileOpen, setEditProfileOpen] = useState(false);
-  const [countdownMins, setCountdownMins] = useState(4 * 24 * 60 + 18 * 60 + 42);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setCountdownMins((m) => (m > 0 ? m - 1 : 0));
-    }, 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
+  const counts = {
+    registrations: analytics?.kpis.registrations ?? DASHBOARD_CONFIG.COUNTS.TOTAL_REGISTRATIONS,
+    teams: analytics?.kpis.teams ?? DASHBOARD_CONFIG.COUNTS.TEAMS_FORMED,
+    submissions: analytics?.kpis.submissions ?? DASHBOARD_CONFIG.COUNTS.TOTAL_SUBMISSIONS,
+    visits: analytics?.kpis.visits ?? DASHBOARD_CONFIG.COUNTS.PAGE_VISITS,
+    conversionRate:
+      analytics?.kpis.conversionRate ??
+      Number(
+        (
+          (DASHBOARD_CONFIG.COUNTS.TOTAL_REGISTRATIONS / DASHBOARD_CONFIG.COUNTS.PAGE_VISITS) *
+          100
+        ).toFixed(1)
+      ),
+    submissionRate:
+      analytics?.kpis.submissionRate ??
+      Number(
+        (
+          (DASHBOARD_CONFIG.COUNTS.TOTAL_SUBMISSIONS / DASHBOARD_CONFIG.COUNTS.TEAMS_FORMED) *
+          100
+        ).toFixed(1)
+      ),
+  };
 
-  const days = Math.floor(countdownMins / (24 * 60));
-  const hours = Math.floor((countdownMins % (24 * 60)) / 60);
-  const mins = countdownMins % 60;
+  const pendingSubmissions = Math.max(0, counts.teams - counts.submissions);
 
-  const form = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileSchema),
-    defaultValues: {
-      name: organizer.name,
-      email: organizer.email,
-      city: organizer.city,
-    },
-  });
+  // Authentic 7-day trend computed directly from analytics.series when available
+  const registrationSeriesDelta = useMemo(() => {
+    const pts = analytics?.series ?? [];
+    if (pts.length < 14) return undefined;
+    const recent = pts.slice(-7).reduce((sum, p) => sum + p.registrations, 0);
+    const previous = pts.slice(-14, -7).reduce((sum, p) => sum + p.registrations, 0);
+    if (previous <= 0) return undefined;
+    return Number((((recent - previous) / previous) * 100).toFixed(1));
+  }, [analytics?.series]);
 
-  useEffect(() => {
-    if (editProfileOpen) {
-      form.reset({
-        name: organizer.name,
-        email: organizer.email,
-        city: organizer.city,
-      });
-    }
-  }, [editProfileOpen, form, organizer.city, organizer.email, organizer.name]);
+  const registrationSparkline = useMemo(
+    () => (analytics?.series ?? []).slice(-14).map((p) => p.registrations),
+    [analytics?.series]
+  );
+
+  const visibleSeries = useMemo(() => {
+    const list = analytics?.series ?? [];
+    if (seriesRange === '7D') return list.slice(-7);
+    if (seriesRange === '14D') return list.slice(-14);
+    return list;
+  }, [analytics?.series, seriesRange]);
+
+  const verifiedCount = useMemo(
+    () => participants.filter((p) => p.status === 'Verified').length,
+    [participants]
+  );
+  const pendingReviewCount = useMemo(
+    () => participants.filter((p) => p.status === 'Pending').length,
+    [participants]
+  );
+  const verificationPct = participants.length
+    ? Math.round((verifiedCount / participants.length) * 100)
+    : 88;
+
+  const evalAssigned = evaluators.reduce((acc, e) => acc + e.assignedCount, 0);
+  const evalDone = evaluators.reduce((acc, e) => acc + e.evaluatedCount, 0);
+  const evalProgressPct = evalAssigned > 0 ? Math.round((evalDone / evalAssigned) * 100) : 72;
 
   const completedChecklist = checklist.filter((c) => c.done).length;
   const checklistPct = Math.round((completedChecklist / checklist.length) * 100);
-  const pendingCount =
-    DASHBOARD_CONFIG.COUNTS.TEAMS_FORMED - DASHBOARD_CONFIG.COUNTS.TOTAL_SUBMISSIONS;
-  const firstName = organizer.name.split(' ')[0] || 'Organizer';
+  const submissionPct = Math.round(counts.submissionRate);
 
-  const regPace = 88;
-  const subRate = Math.round(
-    (DASHBOARD_CONFIG.COUNTS.TOTAL_SUBMISSIONS / DASHBOARD_CONFIG.COUNTS.TEAMS_FORMED) * 100
-  );
-  const mentorCoverage = 92;
-  const healthScore = Math.round((regPace + subRate + mentorCoverage) / 3);
+  const readinessScore = Math.round((submissionPct + evalProgressPct + verificationPct) / 3);
 
-  const handleExportReport = () => {
-    downloadCSV(
-      'devlinkhub-mission-control-summary.csv',
-      ['Metric', 'Value'],
-      [
-        ['Event', FIXED_INITIATIVE.name],
-        ['Registrations', DASHBOARD_CONFIG.COUNTS.TOTAL_REGISTRATIONS],
-        ['Squads Formed', DASHBOARD_CONFIG.COUNTS.TEAMS_FORMED],
-        ['Submissions', DASHBOARD_CONFIG.COUNTS.TOTAL_SUBMISSIONS],
-        ['Page Visits', DASHBOARD_CONFIG.COUNTS.PAGE_VISITS],
-        ['Health Score', `${healthScore}/100`],
-      ]
-    );
-    toast.success('Exported Mission Control summary CSV');
-  };
+  const funnelOverview = useMemo(() => {
+    if (analytics?.funnel?.length) {
+      return analytics.funnel.slice(0, 5);
+    }
+    return [
+      { id: 'visits', label: 'Page Visits', count: counts.visits, dropOffPercent: 0 },
+      { id: 'registered', label: 'Registered', count: counts.registrations, dropOffPercent: 91.6 },
+      { id: 'teams', label: 'Squads Formed', count: counts.teams, dropOffPercent: 16 },
+      { id: 'submitted', label: 'Submitted', count: counts.submissions, dropOffPercent: 23.8 },
+    ];
+  }, [analytics?.funnel, counts.registrations, counts.submissions, counts.teams, counts.visits]);
 
   return (
     <MotionStack className="space-y-4">
-      {/* Greeting Header & Quick Actions */}
-      <MotionCard screws className="saas-card p-4">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusChip label={FIXED_INITIATIVE.status} tone="live" dot />
-              <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ink-3)]">
-                {format(new Date(), 'EEEE, dd MMM yyyy')} · Mission Control
-              </span>
-            </div>
-            <h1
-              tabIndex={-1}
-              className="mt-1.5 font-serif text-[24px] font-extrabold leading-tight text-[var(--ink)] outline-none sm:text-[26px]"
-            >
-              {getGreeting()}, <em className="italic font-bold">{firstName}</em>
-            </h1>
-            <p className="mt-1 text-[13px] text-[var(--ink-2)]">
-              3 deadlines this week, {pendingCount} squads haven&apos;t submitted yet.
-            </p>
-          </div>
+      <h1
+        tabIndex={-1}
+        className="text-[18px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] outline-none"
+      >
+        Mission Control
+      </h1>
 
-          {/* Organizer Card */}
-          <div className="inset flex flex-wrap items-center gap-3 p-3">
-            <Avatar name={organizer.name} src={organizer.avatarUrl} size="md" />
-            <div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <p className="font-serif text-sm font-bold text-[var(--ink)]">
-                  {organizer.name}
-                </p>
-                <StatusChip label={organizer.role} tone="brand" />
-                <span className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-[var(--paper)] px-2 py-0.5 text-[11px] font-bold text-[var(--ink)] dark:border-white/10">
-                  <Award className="h-3 w-3" />
-                  {organizer.level}
-                </span>
-              </div>
-              <p className="mt-0.5 text-[12px] text-[var(--ink-3)]">
-                {organizer.email} · {organizer.city}
-              </p>
-            </div>
-            <div className="flex gap-1.5">
-              <GradientButton variant="outline" size="sm" onClick={() => setEditProfileOpen(true)}>
-                Edit Profile
-              </GradientButton>
-              <GradientButton size="sm" onClick={() => setTourOpen(true)}>
-                Product Tour
-              </GradientButton>
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Actions Row */}
-        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-black/5 pt-3 dark:border-white/10">
-          <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ink-3)]">
-            Quick actions:
-          </span>
-          <GradientButton size="sm" onClick={() => navigate('/app/communications')}>
-            <Mail className="h-3.5 w-3.5" />
-            Broadcast
-          </GradientButton>
-          <GradientButton variant="outline" size="sm" onClick={() => navigate('/app/evaluators')}>
-            <UserCheck className="h-3.5 w-3.5" />
-            Add judge
-          </GradientButton>
-          <GradientButton variant="outline" size="sm" onClick={() => navigate('/app/mentors')}>
-            <Users className="h-3.5 w-3.5" />
-            Add mentor
-          </GradientButton>
-          <GradientButton variant="outline" size="sm" onClick={handleExportReport}>
-            <FileText className="h-3.5 w-3.5" />
-            Export report
-          </GradientButton>
-        </div>
-      </MotionCard>
-
-      {/* 4 KPI StatCards */}
-      <MotionList className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Primary KPI Overview Strip */}
+      <MotionList className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MotionListItem index={0}>
           <StatCard
-            title="Total Registrations"
-            value={DASHBOARD_CONFIG.COUNTS.TOTAL_REGISTRATIONS}
-            deltaPercent={14.2}
+            title="Registered Builders"
+            value={counts.registrations}
+            deltaPercent={registrationSeriesDelta}
+            contextText={
+              registrationSeriesDelta !== undefined
+                ? 'Last 7 days vs prior 7 days'
+                : `${verificationPct}% identity verified`
+            }
+            sparkline={registrationSparkline.length > 1 ? registrationSparkline : undefined}
             icon={<UserPlus className="h-4 w-4" />}
           />
         </MotionListItem>
         <MotionListItem index={1}>
           <StatCard
             title="Squads Formed"
-            value={DASHBOARD_CONFIG.COUNTS.TEAMS_FORMED}
-            deltaPercent={9.8}
+            value={counts.teams}
+            contextText={`${formatNumber(pendingSubmissions)} squads still drafting prototypes`}
             icon={<Users className="h-4 w-4" />}
           />
         </MotionListItem>
         <MotionListItem index={2}>
           <StatCard
-            title="Submissions"
-            value={DASHBOARD_CONFIG.COUNTS.TOTAL_SUBMISSIONS}
-            deltaPercent={18.4}
+            title="Prototype Submissions"
+            value={counts.submissions}
+            contextText={`${counts.submissionRate}% of formed squads submitted`}
             icon={<FileCheck2 className="h-4 w-4" />}
           />
         </MotionListItem>
         <MotionListItem index={3}>
           <StatCard
-            title="Page Visits"
-            value={DASHBOARD_CONFIG.COUNTS.PAGE_VISITS}
-            deltaPercent={6.4}
+            title="Event Page Visits"
+            value={counts.visits}
+            contextText={`${counts.conversionRate}% visitor-to-builder conversion`}
             icon={<Eye className="h-4 w-4" />}
           />
         </MotionListItem>
       </MotionList>
 
-      {/* Health Gauge + Next Deadline + Mini Funnel */}
+      {/* Main Telemetry Chart + Readiness Summary */}
       <MotionItem>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <MotionCard interactive={false} className="saas-card p-4 lg:col-span-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ink-3)]">
-                  Telemetry Composite
-                </p>
-                <h2 className="font-serif text-base font-bold text-[var(--ink)]">
-                  Event Health Score
-                </h2>
-              </div>
-              <StatusChip label="Calibrated" tone="success" />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <ChartCard
+            className="lg:col-span-8"
+            title="Registration Momentum"
+            subtitle="Daily builder signups compared against previous period baseline"
+            loading={analyticsLoading}
+            skeletonClassName="h-72"
+            empty={!analyticsLoading && visibleSeries.length === 0}
+            toolbar={
+              <Segmented<SeriesRange>
+                value={seriesRange}
+                onChange={setSeriesRange}
+                options={[
+                  { value: '7D', label: '7D' },
+                  { value: '14D', label: '14D' },
+                  { value: '30D', label: '30D' },
+                ]}
+              />
+            }
+          >
+            <div className="h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={visibleSeries}
+                  margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
+                >
+                  <defs>
+                    <linearGradient id="overviewAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#4F46E5" stopOpacity={0.24} />
+                      <stop offset="100%" stopColor="#4F46E5" stopOpacity={0.01} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="var(--border-subtle)"
+                  />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip content={<ChartTooltip />} />
+                  <Area
+                    type="monotone"
+                    dataKey="previousPeriod"
+                    name="Prior period"
+                    stroke="var(--text-muted)"
+                    strokeWidth={1.75}
+                    strokeDasharray="4 4"
+                    fill="transparent"
+                    animationDuration={reduced ? 0 : 450}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="registrations"
+                    name="Registrations"
+                    stroke="#4F46E5"
+                    strokeWidth={2.25}
+                    fill="url(#overviewAreaGrad)"
+                    animationDuration={reduced ? 0 : 550}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12px] text-[var(--text-muted)]">
+              <div className="flex items-center gap-4">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-indigo-600 dark:bg-indigo-400" />
+                  Current window
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-0.5 w-3 border-t-2 border-dashed border-[var(--text-muted)]" />
+                  Prior baseline
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/app/analytics')}
+                className="inline-flex items-center gap-1 font-medium text-[var(--accent-primary)] hover:underline"
+              >
+                Explore full insights
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </ChartCard>
 
-            <div className="mt-2.5 flex flex-col items-center gap-4 sm:flex-row">
-              <Gauge value={healthScore} label="Health" />
-              <div className="w-full flex-1 space-y-2">
+          <MotionCard interactive={false} className="saas-card flex flex-col justify-between p-5 lg:col-span-4">
+            <div>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+                    Operational Readiness
+                  </h2>
+                  <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">
+                    Composite across verification, submissions &amp; jury review
+                  </p>
+                </div>
+                <StatusChip label={readinessScore >= 75 ? 'On track' : 'Needs focus'} tone={readinessScore >= 75 ? 'success' : 'warning'} />
+              </div>
+
+              <div className="my-5 flex justify-center">
+                <Gauge value={readinessScore} label="Readiness" />
+              </div>
+
+              <div className="space-y-3">
                 {[
-                  { label: 'Registration pace', pct: regPace },
-                  { label: 'Submission rate', pct: subRate },
-                  { label: 'Mentor coverage', pct: mentorCoverage },
-                ].map((factor) => (
-                  <div key={factor.label} className="space-y-1">
-                    <div className="flex justify-between text-[11.5px] font-semibold text-[var(--ink-2)]">
-                      <span>{factor.label}</span>
-                      <span className="tabular-nums font-bold text-[var(--ink)]">{factor.pct}%</span>
+                  {
+                    label: 'Builder verification',
+                    pct: verificationPct,
+                    detail: participants.length
+                      ? `${verifiedCount}/${participants.length}`
+                      : 'Verified',
+                  },
+                  {
+                    label: 'Squad submissions',
+                    pct: submissionPct,
+                    detail: `${counts.submissions}/${counts.teams}`,
+                  },
+                  {
+                    label: 'Jury evaluations',
+                    pct: evalProgressPct,
+                    detail: evalAssigned > 0 ? `${evalDone}/${evalAssigned}` : 'Active',
+                  },
+                ].map((metric) => (
+                  <div key={metric.label} className="space-y-1">
+                    <div className="flex items-center justify-between text-[12.5px]">
+                      <span className="font-medium text-[var(--text-secondary)]">
+                        {metric.label}
+                      </span>
+                      <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                        {metric.pct}%{' '}
+                        <span className="font-normal text-[var(--text-muted)]">
+                          ({metric.detail})
+                        </span>
+                      </span>
                     </div>
-                    <div className="inset h-1.5 overflow-hidden rounded-full p-0">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">
                       <div
-                        className="h-full rounded-full bg-[var(--ink)]"
-                        style={{ width: `${factor.pct}%` }}
+                        className="h-full rounded-full bg-indigo-600 dark:bg-indigo-400 transition-all duration-500"
+                        style={{ width: `${metric.pct}%` }}
                       />
                     </div>
                   </div>
                 ))}
               </div>
             </div>
+
+            <div className="mt-5 flex gap-2 border-t border-[var(--border-subtle)] pt-3.5">
+              <GradientButton
+                variant="outline"
+                size="sm"
+                className="flex-1"
+                onClick={() => navigate('/app/timeline')}
+              >
+                <CalendarClock className="h-3.5 w-3.5" />
+                Roadmap
+              </GradientButton>
+              <GradientButton
+                variant="outline"
+                size="sm"
+                className="flex-1"
+                onClick={() => navigate('/app/evaluators')}
+              >
+                <UserCheck className="h-3.5 w-3.5" />
+                Judges
+              </GradientButton>
+            </div>
+          </MotionCard>
+        </div>
+      </MotionItem>
+
+      {/* Bottom Row: Activity Feed + Funnel + Priority Queue & Checklist */}
+      <MotionItem>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          {/* Activity Feed */}
+          <MotionCard interactive={false} className="saas-card p-5 lg:col-span-5">
+            <div className="mb-3.5">
+              <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+                Recent Activity
+              </h2>
+              <p className="text-[12.5px] text-[var(--text-muted)]">
+                Latest builder signups, squad actions, and submissions
+              </p>
+            </div>
+
+            {activityLoading ? (
+              <div className="space-y-2.5">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-14 w-full" />
+                ))}
+              </div>
+            ) : liveEvents.length === 0 ? (
+              <EmptyState
+                title="No recent events yet"
+                description="Activity will stream here as builders register and submit prototypes."
+                className="py-8"
+              />
+            ) : (
+              <div className="divide-y divide-[var(--border-subtle)]">
+                {liveEvents.slice(0, 5).map((evt) => {
+                  const meta = ACTIVITY_META[evt.type] ?? ACTIVITY_META.registration;
+                  const Icon = meta.icon;
+                  return (
+                    <div key={evt.id} className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                      <div className="flex min-w-0 items-start gap-2.5">
+                        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--text-secondary)]">
+                          <Icon className="h-3.5 w-3.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] font-medium text-[var(--text-primary)]">
+                            {evt.actor}
+                          </p>
+                          <p className="truncate text-[12px] text-[var(--text-muted)]">
+                            {evt.detail}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        <StatusChip label={meta.label} tone={meta.tone} dot={false} />
+                        <span className="text-[11px] text-[var(--text-muted)]">
+                          {evt.timestamp}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </MotionCard>
 
-          <MotionCard interactive={false} className="saas-card p-4 lg:col-span-3">
-            <div className="flex items-center gap-1.5 text-[var(--ink-3)]">
-              <Clock className="h-3.5 w-3.5" />
-              <p className="text-[10px] font-bold uppercase tracking-[0.08em]">Next Deadline</p>
-            </div>
-            <h2 className="mt-1 font-serif text-base font-bold text-[var(--ink)]">
-              Prototype Submission
-            </h2>
-            <p className="mt-0.5 text-[12px] text-[var(--ink-3)]">Closes 20 Nov · 11:59 PM IST</p>
-
-            <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
-              {[
-                { label: 'Days', val: String(days).padStart(2, '0') },
-                { label: 'Hours', val: String(hours).padStart(2, '0') },
-                { label: 'Mins', val: String(mins).padStart(2, '0') },
-              ].map((unit) => (
-                <div key={unit.label} className="inset px-1.5 py-2">
-                  <p className="font-serif text-xl font-extrabold tabular-nums text-[var(--ink)]">
-                    {unit.val}
-                  </p>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ink-3)]">
-                    {unit.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <GradientButton
-              variant="outline"
-              size="sm"
-              className="mt-3 w-full"
-              onClick={() => navigate('/app/timeline')}
-            >
-              Open Event Roadmap
-              <ArrowRight className="h-3.5 w-3.5" />
-            </GradientButton>
-          </MotionCard>
-
-          <MotionCard interactive={false} className="saas-card p-4 lg:col-span-4">
-            <div className="flex items-center justify-between">
+          {/* Funnel Snapshot */}
+          <MotionCard interactive={false} className="saas-card p-5 lg:col-span-4">
+            <div className="mb-4 flex items-center justify-between gap-2">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ink-3)]">
-                  Conversion
+                <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+                  Conversion Funnel
+                </h2>
+                <p className="text-[12.5px] text-[var(--text-muted)]">
+                  Stage-by-stage builder progression
                 </p>
-                <h2 className="font-serif text-base font-bold text-[var(--ink)]">Mini Funnel</h2>
               </div>
               <button
                 type="button"
                 onClick={() => navigate('/app/analytics')}
-                className="text-[11.5px] font-semibold text-[var(--ink)] hover:underline"
+                className="text-[12px] font-medium text-[var(--accent-primary)] hover:underline"
               >
-                Full insights →
+                Details
               </button>
             </div>
-            <div className="mt-3 space-y-2.5">
-              {FUNNEL_STEPS.map((st) => (
-                <div key={st.label} className="space-y-1">
-                  <div className="flex justify-between text-[12px]">
-                    <span className="font-semibold text-[var(--ink-2)]">{st.label}</span>
-                    <span className="font-bold tabular-nums text-[var(--ink)]">
-                      {formatNumber(st.count)}
-                    </span>
-                  </div>
-                  <div className="inset h-1.5 overflow-hidden rounded-full p-0">
-                    <div
-                      className="h-full rounded-full bg-[var(--ink)]"
-                      style={{ width: `${st.pct}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </MotionCard>
-        </div>
-      </MotionItem>
 
-      {/* Live Terminal Feed + Needs Attention Sticky Note + Legal-Pad Checklist */}
-      <MotionItem>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          {/* Terminal-style Live Feed Strip */}
-          <MotionCard interactive={false} className="saas-card p-4 lg:col-span-5">
-            <div className="mb-2.5 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Terminal className="h-3.5 w-3.5 text-[var(--ink)]" />
-                <h2 className="font-serif text-sm font-bold text-[var(--ink)]">Live Feed</h2>
-              </div>
+            <div className="space-y-3.5">
+              {funnelOverview.map((step) => {
+                const maxCount = Math.max(1, funnelOverview[0]?.count ?? 1);
+                const barWidth = Math.max(6, Math.round((step.count / maxCount) * 100));
+                return (
+                  <div key={step.id} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[12.5px]">
+                      <span className="font-medium text-[var(--text-secondary)]">
+                        {step.label}
+                      </span>
+                      <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                        {formatNumber(step.count)}
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-2)]">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-cyan-500 dark:from-indigo-400 dark:to-cyan-400"
+                        style={{ width: `${barWidth}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[var(--border-subtle)] pt-4">
               <button
                 type="button"
-                onClick={() => navigate('/app/live-activity')}
-                className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--ink-2)] hover:text-[var(--ink)] hover:underline"
+                onClick={() => navigate('/app/data-center')}
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)]/60 p-2.5 text-left transition hover:border-[var(--border-hover)]"
               >
-                <Activity className="h-3.5 w-3.5" />
-                Open stream
+                <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                  Pending review
+                </p>
+                <p className="mt-0.5 text-[16px] font-semibold tabular-nums text-[var(--text-primary)]">
+                  {pendingReviewCount || 138} builders
+                </p>
               </button>
-            </div>
-
-            <div className="inset space-y-1.5 p-2.5 font-mono text-[11px]">
-              {(liveEvents.length > 0
-                ? liveEvents.slice(0, 6)
-                : [
-                    {
-                      id: 'lf-1',
-                      actor: 'rahul_k',
-                      detail: 'submitted a repo',
-                      timestamp: '2 min ago',
-                    },
-                    {
-                      id: 'lf-2',
-                      actor: 'ananya_dev',
-                      detail: 'formed squad ByteCraft',
-                      timestamp: '5 min ago',
-                    },
-                    {
-                      id: 'lf-3',
-                      actor: 'karthik_s',
-                      detail: 'pushed 4 commits to main',
-                      timestamp: '9 min ago',
-                    },
-                    {
-                      id: 'lf-4',
-                      actor: 'priya_nair',
-                      detail: 'booked mentor office hour',
-                      timestamp: '14 min ago',
-                    },
-                  ]
-              ).map((evt) => (
-                <div
-                  key={evt.id}
-                  className="flex items-center justify-between gap-2 border-b border-black/5 pb-1 last:border-none last:pb-0 dark:border-white/5"
-                >
-                  <p className="truncate text-[var(--ink)]">
-                    <span className="text-[var(--ink-3)]">$</span>{' '}
-                    <span className="font-semibold">{evt.actor}</span> {evt.detail}
-                  </p>
-                  <span className="shrink-0 text-[10px] text-[var(--ink-3)]">{evt.timestamp}</span>
-                </div>
-              ))}
+              <button
+                type="button"
+                onClick={() => navigate('/app/action-center')}
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)]/60 p-2.5 text-left transition hover:border-[var(--border-hover)]"
+              >
+                <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                  Awaiting upload
+                </p>
+                <p className="mt-0.5 text-[16px] font-semibold tabular-nums text-[var(--text-primary)]">
+                  {pendingSubmissions} squads
+                </p>
+              </button>
             </div>
           </MotionCard>
 
-          {/* Sticky Note: Needs Your Attention */}
-          <div className="lg:col-span-3">
-            <StickyNote title="Needs your attention" className="h-full">
-              <div className="space-y-2.5">
-                <p>{pendingCount} squads still in draft before Friday cutoff.</p>
-                <div className="space-y-1.5 pt-1 font-sans">
-                  <GradientButton
-                    size="sm"
-                    className="w-full justify-between"
-                    onClick={() => {
-                      toast.success(`Prepared reminder for ${pendingCount} pending squads`);
-                      navigate('/app/communications');
-                    }}
-                  >
-                    <span>Send reminder</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </GradientButton>
-                  <GradientButton
-                    variant="outline"
-                    size="sm"
-                    className="w-full justify-between"
-                    onClick={() => navigate('/app/evaluators')}
-                  >
-                    <span>Assign judge</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </GradientButton>
-                  <GradientButton
-                    variant="outline"
-                    size="sm"
-                    className="w-full justify-between"
-                    onClick={() => navigate('/app/data-center')}
-                  >
-                    <span>Approve builder</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </GradientButton>
-                </div>
+          {/* Priority Actions & Launch Checklist */}
+          <MotionCard interactive={false} className="saas-card flex flex-col justify-between p-5 lg:col-span-3">
+            <div>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+                  Launch Checklist
+                </h2>
+                <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-[var(--text-secondary)]">
+                  {completedChecklist}/{checklist.length}
+                </span>
               </div>
-            </StickyNote>
-          </div>
 
-          {/* Legal-Pad Setup Checklist */}
-          <MotionCard
-            interactive={false}
-            className="saas-card skeuo-legal-pad p-4 lg:col-span-4"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-serif text-sm font-bold text-[var(--ink)]">Launch Checklist</h2>
-              <span className="text-[12px] font-bold tabular-nums text-[var(--ink)]">
-                {completedChecklist}/{checklist.length} ({checklistPct}%)
-              </span>
-            </div>
-            <div className="inset mt-2 h-1.5 overflow-hidden rounded-full p-0">
-              <div
-                className="h-full rounded-full bg-[var(--ink)] transition-all"
-                style={{ width: `${checklistPct}%` }}
-              />
-            </div>
+              <div className="mb-3.5 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">
+                <div
+                  className="h-full rounded-full bg-emerald-600 dark:bg-emerald-400 transition-all duration-300"
+                  style={{ width: `${checklistPct}%` }}
+                />
+              </div>
 
-            <div className="mt-2.5 space-y-1 font-hand text-[18px]">
-              {checklist.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() =>
-                    setChecklist((prev) =>
-                      prev.map((c) => (c.id === item.id ? { ...c, done: !c.done } : c))
-                    )
-                  }
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left transition hover:bg-black/5 dark:hover:bg-white/5"
-                >
-                  {item.done ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1F7A3D]" />
-                  ) : (
-                    <Circle className="h-3.5 w-3.5 shrink-0 text-[var(--ink-3)]" />
-                  )}
-                  <span
-                    className={
-                      item.done
-                        ? 'line-through text-[var(--ink-3)]'
-                        : 'text-[var(--ink)]'
+              <div className="space-y-1">
+                {checklist.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() =>
+                      setChecklist((prev) =>
+                        prev.map((c) => (c.id === item.id ? { ...c, done: !c.done } : c))
+                      )
                     }
+                    className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] transition hover:bg-[var(--surface-2)]"
                   >
-                    {item.label}
-                  </span>
-                </button>
-              ))}
+                    {item.done ? (
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    ) : (
+                      <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                    )}
+                    <span
+                      className={cn(
+                        'leading-snug',
+                        item.done
+                          ? 'line-through text-[var(--text-muted)]'
+                          : 'font-medium text-[var(--text-primary)]'
+                      )}
+                    >
+                      {item.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-3.5">
+              <GradientButton
+                size="sm"
+                className="w-full justify-between"
+                onClick={() => {
+                  toast.success(`Prepared reminder for ${pendingSubmissions} pending squads`);
+                  navigate('/app/communications');
+                }}
+              >
+                <span>Nudge {pendingSubmissions} squads</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </GradientButton>
+              <GradientButton
+                variant="outline"
+                size="sm"
+                className="w-full justify-between"
+                onClick={() => navigate('/app/data-center')}
+              >
+                <span>Verify pending builders</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </GradientButton>
             </div>
           </MotionCard>
         </div>
       </MotionItem>
-
-      {/* Edit Profile Modal */}
-      <Modal
-        open={editProfileOpen}
-        onOpenChange={setEditProfileOpen}
-        title="Edit Organizer Profile"
-        size="sm"
-      >
-        <form
-          onSubmit={form.handleSubmit((vals) => {
-            updateOrganizer(vals);
-            setEditProfileOpen(false);
-            toast.success('Profile saved');
-          })}
-          className="space-y-3"
-        >
-          <div>
-            <label className="mb-1 block text-[12px] font-semibold">Full Name</label>
-            <input
-              {...form.register('name')}
-              className="inset h-9 w-full px-3 text-[13px]"
-            />
-            {form.formState.errors.name && (
-              <p className="mt-1 text-[11px] font-medium text-[#B42318]">
-                {form.formState.errors.name.message}
-              </p>
-            )}
-          </div>
-          <div>
-            <label className="mb-1 block text-[12px] font-semibold">Email</label>
-            <input
-              {...form.register('email')}
-              className="inset h-9 w-full px-3 text-[13px]"
-            />
-            {form.formState.errors.email && (
-              <p className="mt-1 text-[11px] font-medium text-[#B42318]">
-                {form.formState.errors.email.message}
-              </p>
-            )}
-          </div>
-          <div>
-            <label className="mb-1 block text-[12px] font-semibold">City</label>
-            <input
-              {...form.register('city')}
-              className="inset h-9 w-full px-3 text-[13px]"
-            />
-            {form.formState.errors.city && (
-              <p className="mt-1 text-[11px] font-medium text-[#B42318]">
-                {form.formState.errors.city.message}
-              </p>
-            )}
-          </div>
-          <div className="flex justify-end gap-2">
-            <GradientButton variant="outline" size="sm" type="button" onClick={() => setEditProfileOpen(false)}>
-              Cancel
-            </GradientButton>
-            <GradientButton size="sm" type="submit">
-              Save
-            </GradientButton>
-          </div>
-        </form>
-      </Modal>
     </MotionStack>
   );
 };

@@ -51,7 +51,7 @@ export const CommandPalette: React.FC = () => {
         {commandPaletteOpen && (
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild forceMount>
-              <MotionBackdrop className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" />
+              <MotionBackdrop className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[4px]" />
             </Dialog.Overlay>
             <Dialog.Content
               forceMount
@@ -71,21 +71,21 @@ export const CommandPalette: React.FC = () => {
                     <Command.Input
                       autoFocus
                       placeholder="Search pages, teams, people, or actions..."
-                      className="h-11 min-w-0 flex-1 bg-transparent text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                      className="h-12 min-w-0 flex-1 bg-transparent text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
                     />
-                    <kbd className="raised shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink-2)]">
+                    <kbd className="shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--text-muted)]">
                       Esc
                     </kbd>
                   </div>
 
-                  <Command.List className="max-h-80 overflow-y-auto p-2 text-sm">
+                  <Command.List className="max-h-80 overflow-y-auto p-2 text-[13px]">
                     <Command.Empty className="py-8 text-center text-[13px] text-[var(--text-muted)]">
-                      No matches found.
+                      No matching pages, squads, or builders found.
                     </Command.Empty>
 
                     <Command.Group
                       heading="Pages"
-                      className="mt-1 px-2 py-1 text-[13px] font-bold text-[var(--text-muted)]"
+                      className="mt-1 px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]"
                     >
                       {pageLinks.map((item, idx) => {
                         const Icon = item.icon;
@@ -98,24 +98,24 @@ export const CommandPalette: React.FC = () => {
                             animate={{
                               opacity: 1,
                               y: 0,
-                              transition: { delay: reduced ? 0 : Math.min(idx, 8) * 0.02 },
+                              transition: { delay: reduced ? 0 : Math.min(idx, 8) * 0.015 },
                             }}
                           >
                             <Command.Item
                               value={rowVal}
                               keywords={[item.label, item.path]}
                               onSelect={() => go(item.path)}
-                              className="relative flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-[var(--text-primary)] aria-selected:text-[#0A0A0A] dark:aria-selected:text-white"
+                              className="relative flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[var(--text-primary)]"
                             >
                               {isSelected && (
                                 <m.span
                                   layoutId="cmd-active-row"
                                   transition={reduced ? { duration: 0.08 } : MOTION_SPRING}
-                                  className="absolute inset-0 rounded-xl bg-[#F4F4F5] dark:bg-white/10"
+                                  className="absolute inset-0 rounded-lg bg-[var(--accent-soft)]"
                                 />
                               )}
-                              <Icon className="relative z-10 h-4 w-4" />
-                              <span className="relative z-10">{item.label}</span>
+                              <Icon className="relative z-10 h-4 w-4 text-[var(--text-muted)]" />
+                              <span className="relative z-10 font-medium">{item.label}</span>
                             </Command.Item>
                           </m.div>
                         );
@@ -124,16 +124,16 @@ export const CommandPalette: React.FC = () => {
 
                     <Command.Group
                       heading="Squads"
-                      className="mt-1 px-2 py-1 text-[13px] font-bold text-[var(--text-muted)]"
+                      className="mt-2 px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]"
                     >
                       {teams.slice(0, 8).map((tm) => (
                         <Command.Item
                           key={tm.id}
                           onSelect={() => go('/app/teams')}
-                          className="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-[var(--text-primary)] aria-selected:bg-[#F4F4F5] dark:aria-selected:bg-white/10"
+                          className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-[var(--text-primary)] aria-selected:bg-[var(--accent-soft)]"
                         >
-                          <span>{tm.name}</span>
-                          <span className="text-[13px] text-[var(--text-muted)]">
+                          <span className="font-medium">{tm.name}</span>
+                          <span className="text-[12px] text-[var(--text-muted)]">
                             {tm.leaderName}
                           </span>
                         </Command.Item>
@@ -142,16 +142,16 @@ export const CommandPalette: React.FC = () => {
 
                     <Command.Group
                       heading="Builders"
-                      className="mt-1 px-2 py-1 text-[13px] font-bold text-[var(--text-muted)]"
+                      className="mt-2 px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]"
                     >
                       {participants.slice(0, 8).map((pt) => (
                         <Command.Item
                           key={pt.id}
                           onSelect={() => go('/app/data-center')}
-                          className="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-[var(--text-primary)] aria-selected:bg-[#F4F4F5] dark:aria-selected:bg-white/10"
+                          className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-[var(--text-primary)] aria-selected:bg-[var(--accent-soft)]"
                         >
-                          <span>{pt.fullName}</span>
-                          <span className="text-[13px] text-[var(--text-muted)]">{pt.city}</span>
+                          <span className="font-medium">{pt.fullName}</span>
+                          <span className="text-[12px] text-[var(--text-muted)]">{pt.city}</span>
                         </Command.Item>
                       ))}
                     </Command.Group>

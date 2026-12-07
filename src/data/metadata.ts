@@ -120,30 +120,30 @@ export const DEFAULT_BUCKETS: ActionBucket[] = [
   {
     id: 'bkt-hybrid',
     name: 'Hybrid Finals Pool',
-    color: '#0A0A0A',
+    color: '#4F46E5',
     moduleAccess: 'All Modules',
     description: 'Verified squads eligible for both online evaluation and Bengaluru demo day.',
   },
   {
     id: 'bkt-shortlist',
     name: 'Round 2 Shortlist',
-    color: '#3A3A3A',
+    color: '#0891B2',
     moduleAccess: 'Submission, Finale',
     description: 'Teams advancing to jury presentation & mentor office hours.',
   },
   {
     id: 'bkt-pending',
     name: 'Needs Submission Nudge',
-    color: '#6B6B6B',
+    color: '#D97706',
     moduleAccess: 'Registration, Submission',
     description: 'Formed teams that have not uploaded a prototype repository yet.',
   },
 ];
 
 export const DEFAULT_CERTIFICATE_TEMPLATES: CertificateTemplate[] = [
-  { id: 'cert-winner', name: 'Grand Winner Gold', accent: '#0A0A0A', subtitle: 'First Place Distinction' },
-  { id: 'cert-finalist', name: 'Finalist Ribbon', accent: '#27272A', subtitle: 'Top 24 National Finalists' },
-  { id: 'cert-participant', name: 'Builder Participation', accent: '#52525B', subtitle: 'Verified Hackathon Builder' },
+  { id: 'cert-winner', name: 'Grand Winner Distinction', accent: '#4F46E5', subtitle: 'First Place Distinction' },
+  { id: 'cert-finalist', name: 'Finalist Ribbon', accent: '#0891B2', subtitle: 'Top 24 National Finalists' },
+  { id: 'cert-participant', name: 'Builder Participation', accent: '#0F172A', subtitle: 'Verified Hackathon Builder' },
 ];
 
 export const DEFAULT_COLLEGE_SUMMARY: CollegeMetric[] = [

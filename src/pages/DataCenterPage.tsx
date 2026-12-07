@@ -25,6 +25,7 @@ import { StatusChip } from '@/components/ui/StatusChip';
 import { Avatar } from '@/components/ui/Avatar';
 import { Drawer } from '@/components/ui/Drawer';
 import { ConfirmDialog } from '@/components/ui/Modal';
+import { Input } from '@/components/ui/Input';
 import { MotionCard, MotionDropdown, MotionItem, MotionStack } from '@/components/motion';
 import { CopyButton } from '@/components/shared/CopyButton';
 import { TooltipText } from '@/components/shared/TooltipText';
@@ -98,10 +99,10 @@ export const DataCenterPage: React.FC = () => {
             checked={table.getIsAllPageRowsSelected()}
             onCheckedChange={(v) => table.toggleAllPageRowsSelected(Boolean(v))}
             aria-label="Select all rows"
-            className={cn('flex', 'h-4', 'w-4', 'items-center', 'justify-center', 'rounded', 'border', 'border-[var(--border-subtle)]', 'bg-[var(--surface-card)]', 'data-[state=checked]:border-[#0A0A0A]', 'data-[state=checked]:bg-[#0A0A0A]')}
+            className="flex h-4 w-4 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--surface-card)] transition data-[state=checked]:border-[var(--accent-primary)] data-[state=checked]:bg-[var(--accent-primary)]"
           >
             <Checkbox.Indicator>
-              <Check className={cn('h-3', 'w-3', 'text-white')} />
+              <Check className="h-3 w-3 text-white" />
             </Checkbox.Indicator>
           </Checkbox.Root>
         ),
@@ -111,10 +112,10 @@ export const DataCenterPage: React.FC = () => {
               checked={row.getIsSelected()}
               onCheckedChange={(v) => row.toggleSelected(Boolean(v))}
               aria-label={`Select ${row.original.fullName}`}
-              className={cn('flex', 'h-4', 'w-4', 'items-center', 'justify-center', 'rounded', 'border', 'border-[var(--border-subtle)]', 'bg-[var(--surface-card)]', 'data-[state=checked]:border-[#0A0A0A]', 'data-[state=checked]:bg-[#0A0A0A]')}
+              className="flex h-4 w-4 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--surface-card)] transition data-[state=checked]:border-[var(--accent-primary)] data-[state=checked]:bg-[var(--accent-primary)]"
             >
               <Checkbox.Indicator>
-                <Check className={cn('h-3', 'w-3', 'text-white')} />
+                <Check className="h-3 w-3 text-white" />
               </Checkbox.Indicator>
             </Checkbox.Root>
           </div>
@@ -124,11 +125,11 @@ export const DataCenterPage: React.FC = () => {
         accessorKey: 'fullName',
         header: 'Builder',
         cell: ({ row }) => (
-          <div className={cn('flex', 'items-center', 'gap-2.5')}>
+          <div className="flex items-center gap-2.5">
             <Avatar name={row.original.fullName} size="sm" />
             <div>
-              <p className={cn('font-semibold', 'text-[var(--text-primary)]')}>{row.original.fullName}</p>
-              <p className={cn('text-[12px]', 'text-[var(--text-muted)]')}>
+              <p className="font-medium text-[var(--text-primary)]">{row.original.fullName}</p>
+              <p className="font-mono text-[11.5px] text-[var(--text-muted)]">
                 @{row.original.fullName.toLowerCase().replace(/[^a-z0-9]+/g, '_')} · {row.original.id}
               </p>
             </div>
@@ -142,15 +143,15 @@ export const DataCenterPage: React.FC = () => {
           const st = row.original.status;
           const Icon = st === 'Verified' ? CheckCircle2 : st === 'Pending' ? Clock : XCircle;
           return (
-            <span className={cn('inline-flex', 'items-center', 'gap-1.5')}>
+            <span className="inline-flex items-center gap-1.5">
               <Icon
                 className={cn(
-                  'h-4 w-4',
+                  'h-3.5 w-3.5',
                   st === 'Verified'
-                    ? 'text-[#1F7A3D]'
+                    ? 'text-emerald-600 dark:text-emerald-400'
                     : st === 'Pending'
-                      ? 'text-[#A15C00]'
-                      : 'text-[#B42318]'
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : 'text-rose-600 dark:text-rose-400'
                 )}
               />
               <StatusChip
@@ -165,7 +166,7 @@ export const DataCenterPage: React.FC = () => {
         accessorKey: 'email',
         header: 'Email',
         cell: ({ row }) => (
-          <div className={cn('flex', 'items-center', 'gap-1')}>
+          <div className="flex items-center gap-1">
             <TooltipText text={row.original.email} className="max-w-[190px]" />
             <CopyButton value={row.original.email} label="Copy email" />
           </div>
@@ -174,7 +175,9 @@ export const DataCenterPage: React.FC = () => {
       {
         accessorKey: 'phone',
         header: 'Phone',
-        cell: ({ row }) => <span className="tabular-nums">{row.original.phone}</span>,
+        cell: ({ row }) => (
+          <span className="tabular-nums text-[var(--text-secondary)]">{row.original.phone}</span>
+        ),
       },
       {
         accessorKey: 'college',
@@ -182,7 +185,15 @@ export const DataCenterPage: React.FC = () => {
         cell: ({ row }) => <TooltipText text={row.original.college} className="max-w-[200px]" />,
       },
       { accessorKey: 'city', header: 'City' },
-      { accessorKey: 'registeredOn', header: 'Registered On' },
+      {
+        accessorKey: 'registeredOn',
+        header: 'Registered On',
+        cell: ({ row }) => (
+          <span className="tabular-nums text-[var(--text-secondary)]">
+            {row.original.registeredOn}
+          </span>
+        ),
+      },
     ],
     []
   );
@@ -232,8 +243,7 @@ export const DataCenterPage: React.FC = () => {
     <MotionStack className="space-y-5">
       <PageHeader
         title="Builders"
-        subtitle="Master builder registry with saved filter views, density modes, and instant CSV/XLSX export."
-        nextStep="Click any builder row to inspect GitHub handle & skills."
+        subtitle="Master builder registry with saved filter views, density modes, and CSV/Excel exports."
         secondaryActions={
           <GradientButton
             variant="outline"
@@ -255,7 +265,7 @@ export const DataCenterPage: React.FC = () => {
               toast.success('Exported Excel (.xlsx) workbook');
             }}
           >
-            <FileSpreadsheet className={cn('h-4', 'w-4')} />
+            <FileSpreadsheet className="h-3.5 w-3.5" />
             Export XLSX
           </GradientButton>
         }
@@ -278,15 +288,18 @@ export const DataCenterPage: React.FC = () => {
               toast.success(`Exported ${filtered.length} records to CSV`);
             }}
           >
-            <Download className={cn('h-4', 'w-4')} />
+            <Download className="h-3.5 w-3.5" />
             Export CSV
           </GradientButton>
         }
       />
 
       {/* Toolbar */}
-      <MotionCard interactive={false} className={cn('data-card', 'flex', 'flex-col', 'gap-3', 'p-3.5', 'shadow-card-light', 'dark:shadow-card-dark', 'lg:flex-row', 'lg:items-center', 'lg:justify-between')}>
-        <div className={cn('flex', 'flex-wrap', 'items-center', 'gap-2.5')}>
+      <MotionCard
+        interactive={false}
+        className="data-card flex flex-col gap-3 p-3.5 lg:flex-row lg:items-center lg:justify-between"
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
           <SearchInput
             value={search}
             onChange={(v) => {
@@ -294,10 +307,10 @@ export const DataCenterPage: React.FC = () => {
               setPage(1);
             }}
             placeholder="Search name, email, college, city..."
-            className={cn('w-full', 'sm:w-72')}
+            className="w-full sm:w-72"
           />
 
-          <div className={cn('flex', 'flex-wrap', 'gap-1.5')}>
+          <div className="flex flex-wrap gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)] p-1">
             {(['All', 'Verified Only', 'Pending Review'] as SavedView[]).map((v) => (
               <button
                 key={v}
@@ -307,10 +320,10 @@ export const DataCenterPage: React.FC = () => {
                   setPage(1);
                 }}
                 className={cn(
-                  'min-h-[38px] rounded-xl px-3 text-[13px] font-semibold transition',
+                  'min-h-[28px] rounded-md px-3 text-[12px] font-medium transition',
                   savedView === v
-                    ? 'bg-gradient-to-r from-[#0A0A0A] to-[#52525B] text-white'
-                    : 'border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--text-primary)]'
+                    ? 'bg-[var(--surface-card)] font-semibold text-[var(--text-primary)] shadow-sm'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 )}
               >
                 {v}
@@ -319,7 +332,7 @@ export const DataCenterPage: React.FC = () => {
           </div>
         </div>
 
-        <div className={cn('flex', 'flex-wrap', 'items-center', 'gap-2')}>
+        <div className="flex flex-wrap items-center gap-2">
           <GradientButton
             variant="outline"
             size="sm"
@@ -327,14 +340,14 @@ export const DataCenterPage: React.FC = () => {
               setDensity((d) => (d === 'comfortable' ? 'compact' : 'comfortable'))
             }
           >
-            <Rows3 className={cn('h-4', 'w-4')} />
+            <Rows3 className="h-3.5 w-3.5" />
             Density: {density === 'comfortable' ? 'Comfortable' : 'Compact'}
           </GradientButton>
 
           <DropdownMenu.Root open={columnsOpen} onOpenChange={setColumnsOpen}>
             <DropdownMenu.Trigger asChild>
               <GradientButton variant="outline" size="sm">
-                <Columns3 className={cn('h-4', 'w-4')} />
+                <Columns3 className="h-3.5 w-3.5" />
                 Columns
               </GradientButton>
             </DropdownMenu.Trigger>
@@ -342,7 +355,7 @@ export const DataCenterPage: React.FC = () => {
               {columnsOpen && (
                 <DropdownMenu.Portal forceMount>
                   <DropdownMenu.Content align="end" sideOffset={6} asChild>
-                    <MotionDropdown className={cn('z-50', 'w-48', 'rounded-2xl', 'border', 'border-[var(--border-subtle)]', 'bg-[var(--surface-card)]', 'p-2', 'shadow-xl')}>
+                    <MotionDropdown className="z-50 w-48 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1.5 shadow-xl">
                       {[
                         { id: 'status', label: 'Status' },
                         { id: 'email', label: 'Email' },
@@ -359,10 +372,13 @@ export const DataCenterPage: React.FC = () => {
                             onCheckedChange={(chk) =>
                               setColumnVisibility((prev) => ({ ...prev, [col.id]: Boolean(chk) }))
                             }
-                            className={cn('flex', 'cursor-pointer', 'items-center', 'gap-2', 'rounded-lg', 'px-2.5', 'py-2', 'text-[13px]', 'outline-none', 'hover:bg-zinc-800/10')}
+                            className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-[var(--text-primary)] outline-none hover:bg-[var(--surface-2)]"
                           >
                             <Check
-                              className={cn('h-3.5 w-3.5', vis ? 'opacity-100 text-zinc-800' : 'opacity-0')}
+                              className={cn(
+                                'h-3.5 w-3.5 text-[var(--accent-primary)]',
+                                vis ? 'opacity-100' : 'opacity-0'
+                              )}
                             />
                             {col.label}
                           </DropdownMenu.CheckboxItem>
@@ -377,7 +393,7 @@ export const DataCenterPage: React.FC = () => {
         </div>
       </MotionCard>
 
-      {/* Sliding Bulk-Select Bar */}
+      {/* Bulk-Select Bar */}
       <AnimatePresence>
         {selectedCount > 0 && (
           <m.div
@@ -385,12 +401,12 @@ export const DataCenterPage: React.FC = () => {
             initial="initial"
             animate="animate"
             exit="exit"
-            className={cn('flex', 'flex-wrap', 'items-center', 'justify-between', 'gap-3', 'rounded-2xl', 'border', 'border-zinc-800/40', 'bg-zinc-800/10', 'px-4', 'py-3', 'text-sm')}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-500/25 bg-[var(--accent-soft)] px-4 py-3 text-[13px]"
           >
-            <span className={cn('font-bold', 'text-[var(--text-primary)]')}>
+            <span className="font-semibold text-[var(--text-primary)]">
               {selectedCount} builder(s) selected
             </span>
-            <div className={cn('flex', 'flex-wrap', 'items-center', 'gap-2')}>
+            <div className="flex flex-wrap items-center gap-2">
               <GradientButton size="sm" onClick={handleBulkVerify}>
                 Verify Selected
               </GradientButton>
@@ -399,11 +415,11 @@ export const DataCenterPage: React.FC = () => {
                 size="sm"
                 onClick={() => toast.success(`Email composer prepared for ${selectedCount} builders`)}
               >
-                <Mail className={cn('h-4', 'w-4')} />
+                <Mail className="h-3.5 w-3.5" />
                 Send Email
               </GradientButton>
               <GradientButton variant="danger" size="sm" onClick={() => setDeleteConfirmOpen(true)}>
-                <Trash2 className={cn('h-4', 'w-4')} />
+                <Trash2 className="h-3.5 w-3.5" />
                 Delete
               </GradientButton>
             </div>
@@ -423,17 +439,25 @@ export const DataCenterPage: React.FC = () => {
           columnVisibility={columnVisibility}
           onColumnVisibilityChange={setColumnVisibility}
           onRowClick={setActiveRow}
+          emptyTitle="No matching builders"
+          emptyDescription="Adjust your search query or filter view to find registered builders."
           mobileCardRender={(r) => (
             <div className="space-y-1.5">
-              <div className={cn('flex', 'items-center', 'justify-between')}>
-                <span className={cn('font-heading', 'font-bold')}>{r.fullName}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-[var(--text-primary)]">{r.fullName}</span>
                 <StatusChip
                   label={r.status}
-                  tone={r.status === 'Verified' ? 'success' : r.status === 'Pending' ? 'warning' : 'danger'}
+                  tone={
+                    r.status === 'Verified'
+                      ? 'success'
+                      : r.status === 'Pending'
+                        ? 'warning'
+                        : 'danger'
+                  }
                 />
               </div>
-              <p className={cn('text-[13px]', 'text-[var(--text-muted)]')}>{r.email}</p>
-              <p className={cn('text-[13px]', 'text-[var(--text-muted)]')}>
+              <p className="text-[12.5px] text-[var(--text-secondary)]">{r.email}</p>
+              <p className="text-[12px] text-[var(--text-muted)]">
                 {r.college} · {r.city}
               </p>
             </div>
@@ -462,27 +486,31 @@ export const DataCenterPage: React.FC = () => {
       >
         {activeRow && (
           <div className="space-y-5">
-            <div className={cn('flex', 'items-center', 'justify-between', 'rounded-2xl', 'border', 'border-[var(--border-subtle)]', 'bg-[var(--surface-2)]/50', 'p-3.5')}>
-              <div>
-                <p className={cn('text-[12px]', 'text-[var(--text-muted)]')}>GitHub &amp; Email</p>
-                <p className={cn('font-mono', 'text-xs', 'font-semibold', 'text-[var(--ink)]')}>
+            <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/60 p-3.5">
+              <div className="min-w-0">
+                <p className="text-[11.5px] font-medium text-[var(--text-muted)]">
+                  GitHub &amp; Contact
+                </p>
+                <p className="mt-0.5 truncate font-mono text-[12.5px] font-medium text-[var(--text-primary)]">
                   github.com/{activeRow.fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
                 </p>
-                <p className={cn('text-xs', 'text-[var(--text-secondary)]')}>{activeRow.email}</p>
+                <p className="truncate text-[12.5px] text-[var(--text-secondary)]">
+                  {activeRow.email}
+                </p>
               </div>
               <CopyButton value={activeRow.email} />
             </div>
 
             {activeRow.skills.length > 0 && (
               <div>
-                <h3 className={cn('mb-2', 'text-[12px]', 'font-bold', 'uppercase', 'tracking-wider', 'text-[var(--text-muted)]')}>
+                <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   Skills
                 </h3>
-                <div className={cn('flex', 'flex-wrap', 'gap-1.5')}>
+                <div className="flex flex-wrap gap-1.5">
                   {activeRow.skills.map((sk) => (
                     <span
                       key={sk}
-                      className={cn('rounded-full', 'border', 'border-black/10', 'bg-[var(--paper-2)]', 'px-2.5', 'py-0.5', 'text-[11.5px]', 'font-semibold', 'text-[var(--ink)]', 'dark:border-white/10')}
+                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-primary)]"
                     >
                       {sk}
                     </span>
@@ -492,43 +520,48 @@ export const DataCenterPage: React.FC = () => {
             )}
 
             <div>
-              <h3 className={cn('mb-2', 'text-[13px]', 'font-bold', 'uppercase', 'tracking-wider', 'text-[var(--text-muted)]')}>
+              <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Activity Timeline
               </h3>
               <div className="space-y-2">
                 {activeRow.activityLog.map((act) => (
                   <div
                     key={act.id}
-                    className={cn('rounded-xl', 'border', 'border-[var(--border-subtle)]', 'p-3', 'text-[13px]')}
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 text-[12.5px]"
                   >
-                    <p className="font-semibold">{act.text}</p>
-                    <p className="text-[var(--text-muted)]">{act.time}</p>
+                    <p className="font-medium text-[var(--text-primary)]">{act.text}</p>
+                    <p className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">{act.time}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <div>
-              <h3 className={cn('mb-2', 'text-[13px]', 'font-bold', 'uppercase', 'tracking-wider', 'text-[var(--text-muted)]')}>
+              <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Organizer Notes
               </h3>
-              <div className={cn('mb-3', 'space-y-2')}>
+              <div className="mb-3 space-y-2">
                 {activeRow.notes.length === 0 ? (
-                  <p className={cn('text-[13px]', 'text-[var(--text-muted)]')}>No notes recorded yet.</p>
+                  <p className="text-[12.5px] text-[var(--text-muted)]">
+                    Nothing logged yet. Add a private organizer note below.
+                  </p>
                 ) : (
                   activeRow.notes.map((n, idx) => (
-                    <p key={idx} className={cn('rounded-xl', 'bg-[var(--surface-2)]', 'p-3', 'text-[13px]')}>
+                    <p
+                      key={idx}
+                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/70 p-3 text-[12.5px] text-[var(--text-primary)]"
+                    >
                       {n}
                     </p>
                   ))
                 )}
               </div>
-              <form onSubmit={handleAddNote} className={cn('flex', 'gap-2')}>
-                <input
+              <form onSubmit={handleAddNote} className="flex gap-2">
+                <Input
                   value={noteInput}
                   onChange={(e) => setNoteInput(e.target.value)}
                   placeholder="Add an internal note..."
-                  className={cn('h-11', 'flex-1', 'rounded-xl', 'border', 'border-[var(--border-subtle)]', 'bg-[var(--surface-2)]', 'px-3', 'text-sm')}
+                  className="flex-1"
                 />
                 <GradientButton type="submit">Save</GradientButton>
               </form>
@@ -540,12 +573,12 @@ export const DataCenterPage: React.FC = () => {
       <ConfirmDialog
         open={deleteConfirmOpen}
         onOpenChange={setDeleteConfirmOpen}
-        title="Delete selected builders?"
-        description="Selected records will be removed from this cohort. A 5-second Undo option will appear."
-        confirmLabel="Delete"
+        title="Remove selected builders?"
+        description="Selected records will be removed from this cohort view. You'll have 5 seconds to undo."
+        confirmLabel="Remove"
         tone="danger"
         onConfirm={handleBulkDelete}
       />
-    </MotionStack >
+    </MotionStack>
   );
 };

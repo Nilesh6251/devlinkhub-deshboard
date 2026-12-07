@@ -38,16 +38,15 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({ value, onChange }) =
 
   const btnClass = (active: boolean) =>
     cn(
-      'inline-flex h-8 w-8 items-center justify-center rounded-lg text-xs transition',
+      'inline-flex h-7 w-7 items-center justify-center rounded-md text-xs transition',
       active
-        ? 'bg-zinc-800 text-white'
-        : 'text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-white/10'
+        ? 'bg-[var(--accent-primary)] text-white'
+        : 'text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
     );
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#141416]">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 px-3 py-2 dark:border-white/10 dark:bg-[#1B1B1E]">
+    <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)]">
+      <div className="flex flex-wrap items-center gap-1 border-b border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-1.5">
         <button
           type="button"
           aria-label="Undo"
@@ -65,7 +64,7 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({ value, onChange }) =
           <Redo2 className="h-3.5 w-3.5" />
         </button>
 
-        <span className="mx-1 h-4 w-px bg-slate-200 dark:bg-white/15" />
+        <span className="mx-1 h-4 w-px bg-[var(--border-subtle)]" />
 
         <select
           aria-label="Text style"
@@ -82,14 +81,14 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({ value, onChange }) =
             else if (v === 'h2') editor.chain().focus().toggleHeading({ level: 2 }).run();
             else editor.chain().focus().setParagraph().run();
           }}
-          className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 dark:border-white/10 dark:bg-[#141416] dark:text-slate-200"
+          className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 text-xs text-[var(--text-primary)] focus:outline-none"
         >
           <option value="p">Paragraph</option>
           <option value="h1">Heading 1</option>
           <option value="h2">Heading 2</option>
         </select>
 
-        <span className="mx-1 h-4 w-px bg-slate-200 dark:bg-white/15" />
+        <span className="mx-1 h-4 w-px bg-[var(--border-subtle)]" />
 
         <button
           type="button"
@@ -116,7 +115,7 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({ value, onChange }) =
           <UnderlineIcon className="h-3.5 w-3.5" />
         </button>
 
-        <span className="mx-1 h-4 w-px bg-slate-200 dark:bg-white/15" />
+        <span className="mx-1 h-4 w-px bg-[var(--border-subtle)]" />
 
         <button
           type="button"
@@ -136,7 +135,7 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({ value, onChange }) =
         </button>
       </div>
 
-      <div className="p-4 text-sm text-slate-800 dark:text-slate-100">
+      <div className="p-3.5 text-[13.5px] text-[var(--text-primary)]">
         <EditorContent editor={editor} />
       </div>
     </div>

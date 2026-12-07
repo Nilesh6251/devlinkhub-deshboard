@@ -6,16 +6,16 @@ import { useAppStore } from '@/store/useAppStore';
 
 const tourSteps = [
   {
-    title: 'Welcome to DevLinkHub Organizer OS',
-    body: 'Track registrations, formed squads, and submissions with high-contrast monochrome clarity.',
+    title: 'Welcome to DevLinkHub',
+    body: 'Track registrations, formed squads, prototype submissions, and event readiness in one unified organizer command center.',
   },
   {
-    title: 'Jury Calibration & DevLink Copilot',
-    body: 'Press Ctrl+J anytime to ask DevLink AI for college leaderboards or balance evaluator workloads.',
+    title: 'Quick Telemetry & AI Assistant',
+    body: 'Press Ctrl+J anytime to query college rankings, inspect conversion drop-offs, or launch targeted nudge campaigns.',
   },
   {
     title: 'Keyboard Speed & Instant Exports',
-    body: 'Use Ctrl+K for the Command Palette, G+A for Analytics, and export clean CSV/XLSX reports.',
+    body: 'Press Ctrl+K or / for the Command Palette, G then A for Insights, and export verified rosters to CSV or Excel.',
   },
 ];
 
@@ -30,33 +30,49 @@ export const OnboardingTour: React.FC = () => {
       open={tourOpen}
       onOpenChange={setTourOpen}
       title={current.title}
-      description={`Quick Tour · Step ${step + 1} of ${tourSteps.length}`}
+      description={`Workspace Tour · Step ${step + 1} of ${tourSteps.length}`}
       size="sm"
     >
-      <div className="space-y-5">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]">
-          <Sparkles className="h-6 w-6" />
+      <div className="space-y-4">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-primary)]">
+          <Sparkles className="h-5 w-5" />
         </div>
-        <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">{current.body}</p>
+        <p className="text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
+          {current.body}
+        </p>
         <div className="flex items-center justify-between pt-2">
           <button
             type="button"
             onClick={() => setTourOpen(false)}
-            className="text-[13px] font-semibold text-[var(--text-muted)] hover:underline"
+            className="text-[12.5px] font-medium text-[var(--text-muted)] transition hover:text-[var(--text-primary)]"
           >
             Skip tour
           </button>
-          <GradientButton
-            onClick={() => {
-              if (step < tourSteps.length - 1) setStep((s) => s + 1);
-              else {
-                setStep(0);
-                setTourOpen(false);
-              }
-            }}
-          >
-            {step < tourSteps.length - 1 ? 'Next tip' : 'Get started'}
-          </GradientButton>
+          <div className="flex items-center gap-2">
+            <div className="mr-1 flex gap-1">
+              {tourSteps.map((_, idx) => (
+                <span
+                  key={idx}
+                  className={
+                    idx === step
+                      ? 'h-1.5 w-4 rounded-full bg-[var(--accent-primary)]'
+                      : 'h-1.5 w-1.5 rounded-full bg-[var(--border-strong)]'
+                  }
+                />
+              ))}
+            </div>
+            <GradientButton
+              onClick={() => {
+                if (step < tourSteps.length - 1) setStep((s) => s + 1);
+                else {
+                  setStep(0);
+                  setTourOpen(false);
+                }
+              }}
+            >
+              {step < tourSteps.length - 1 ? 'Next tip' : 'Get started'}
+            </GradientButton>
+          </div>
         </div>
       </div>
     </Modal>

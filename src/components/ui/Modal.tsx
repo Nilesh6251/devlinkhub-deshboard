@@ -38,7 +38,7 @@ export const Modal: React.FC<ModalProps> = ({
         {open && (
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild forceMount>
-              <MotionBackdrop className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-[6px]" />
+              <MotionBackdrop className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[4px]" />
             </Dialog.Overlay>
             <Dialog.Content
               forceMount
@@ -48,9 +48,9 @@ export const Modal: React.FC<ModalProps> = ({
               )}
             >
               <MotionDialog className="flex max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-2xl">
-                <div className="flex items-start justify-between border-b border-[var(--border-subtle)] px-6 py-4">
-                  <div>
-                    <Dialog.Title className="font-heading text-lg font-bold text-[var(--text-primary)]">
+                <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-6 py-4">
+                  <div className="min-w-0">
+                    <Dialog.Title className="text-[16px] font-semibold text-[var(--text-primary)]">
                       {title}
                     </Dialog.Title>
                     {description && (
@@ -63,7 +63,7 @@ export const Modal: React.FC<ModalProps> = ({
                     <button
                       type="button"
                       aria-label="Close modal"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-muted)] transition hover:scale-105 hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -113,7 +113,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               ? { x: [0, -3, 3, -2, 2, 0] }
               : undefined
           }
-          transition={{ duration: 0.3, delay: 0.14 }}
+          transition={{ duration: 0.25, delay: 0.1 }}
         >
           <GradientButton
             variant={tone === 'danger' ? 'danger' : 'primary'}

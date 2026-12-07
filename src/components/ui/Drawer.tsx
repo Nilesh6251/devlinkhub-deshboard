@@ -44,7 +44,7 @@ export const Drawer: React.FC<DrawerProps> = ({
         {open && (
           <VaulDrawer.Portal forceMount>
             <VaulDrawer.Overlay asChild forceMount>
-              <MotionBackdrop className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm" />
+              <MotionBackdrop className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[4px]" />
             </VaulDrawer.Overlay>
             <VaulDrawer.Content
               forceMount
@@ -58,13 +58,13 @@ export const Drawer: React.FC<DrawerProps> = ({
                 onClose={() => onOpenChange(false)}
                 className="flex h-full flex-col border-l border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-2xl"
               >
-                <div className="flex items-start justify-between border-b border-[var(--border-subtle)] px-6 py-4">
-                  <div>
-                    <VaulDrawer.Title className="font-heading text-lg font-bold text-[var(--text-primary)]">
+                <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-6 py-4">
+                  <div className="min-w-0">
+                    <VaulDrawer.Title className="truncate text-[16px] font-semibold text-[var(--text-primary)]">
                       {title}
                     </VaulDrawer.Title>
                     {subtitle && (
-                      <VaulDrawer.Description className="mt-0.5 text-[13px] text-[var(--text-muted)]">
+                      <VaulDrawer.Description className="mt-0.5 truncate text-[13px] text-[var(--text-muted)]">
                         {subtitle}
                       </VaulDrawer.Description>
                     )}
@@ -73,7 +73,7 @@ export const Drawer: React.FC<DrawerProps> = ({
                     type="button"
                     onClick={() => onOpenChange(false)}
                     aria-label="Close drawer"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-muted)] transition hover:scale-105 hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
                   >
                     <X className="h-4 w-4" />
                   </button>

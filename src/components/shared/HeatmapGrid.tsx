@@ -13,18 +13,19 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = React.memo(({ rows }) => 
 
   const getCellStyle = (count: number) => {
     const ratio = count / max;
-    if (ratio > 0.75) return 'bg-[#27272A] text-white dark:bg-white dark:text-[#18181B]';
-    if (ratio > 0.5) return 'bg-[#52525B] text-white dark:bg-zinc-400 dark:text-[#18181B]';
-    if (ratio > 0.25) return 'bg-[#D4D4D8] text-[#18181B] dark:bg-zinc-600 dark:text-white';
-    return 'bg-[#F4F4F5] text-[#71717A] dark:bg-white/5 dark:text-zinc-400';
+    if (ratio > 0.75) return 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white';
+    if (ratio > 0.5) return 'bg-indigo-500/75 text-white dark:bg-indigo-500/65 dark:text-white';
+    if (ratio > 0.25)
+      return 'bg-indigo-500/20 text-indigo-950 dark:bg-indigo-400/25 dark:text-indigo-200';
+    return 'bg-[var(--surface-2)] text-[var(--text-muted)]';
   };
 
   const hours = rows[0]?.slots.map((s) => s.hour) ?? [];
 
   return (
     <div className="overflow-x-auto">
-      <div className="min-w-[440px] space-y-2">
-        <div className="grid grid-cols-9 gap-1.5 text-center text-[13px] font-semibold text-[var(--text-muted)]">
+      <div className="min-w-[440px] space-y-1.5">
+        <div className="grid grid-cols-9 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
           <span />
           {hours.map((h) => (
             <span key={h}>{h}</span>
@@ -38,19 +39,19 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = React.memo(({ rows }) => 
             animate={{ opacity: 1, y: 0 }}
             transition={{
               duration: reduced ? 0.1 : MOTION_DURATIONS.fast,
-              delay: reduced ? 0 : rowIdx * 0.04,
+              delay: reduced ? 0 : rowIdx * 0.035,
               ease: MOTION_EASINGS.enter,
             }}
             className="grid grid-cols-9 items-center gap-1.5"
           >
-            <span className="text-[13px] font-semibold text-[var(--text-primary)]">{row.day}</span>
+            <span className="text-[12.5px] font-medium text-[var(--text-primary)]">{row.day}</span>
             {row.slots.map((slot) => (
               <m.div
                 key={slot.hour}
-                whileHover={reduced ? undefined : { scale: 1.06 }}
+                whileHover={reduced ? undefined : { scale: 1.05 }}
                 title={`${row.day} ${slot.hour}: ${slot.count} registrations`}
                 className={cn(
-                  'flex h-8 items-center justify-center rounded-lg text-[13px] font-semibold tabular-nums',
+                  'flex h-8 items-center justify-center rounded-lg text-[12px] font-semibold tabular-nums transition-colors',
                   getCellStyle(slot.count)
                 )}
               >

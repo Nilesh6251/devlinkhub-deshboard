@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Sparkles, WifiOff } from 'lucide-react';
+import { WifiOff } from 'lucide-react';
 import { TopNavbar } from '@/components/layout/TopNavbar';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
@@ -10,7 +10,6 @@ import { AnimatedOutlet } from '@/components/AnimatedOutlet';
 import { prefetchLikelyRoutes } from '@/lib/routePrefetch';
 import { useGlobalShortcuts } from '@/hooks/useGlobalShortcuts';
 import { useAppStore } from '@/store/useAppStore';
-import { cn } from '@/lib/utils';
 
 const CommandPalette = lazy(() =>
   import('@/components/layout/CommandPalette').then((m) => ({ default: m.CommandPalette }))
@@ -94,32 +93,28 @@ export const DashboardLayout: React.FC = () => {
   }
 
   return (
-    <div
-      className={cn(
-        'skeuo-app-bg min-h-screen pb-16 text-[var(--text-primary)] lg:pb-0'
-      )}
-    >
-      <div className="relative z-10">
-        <TopNavbar />
+    <div className="min-h-screen overflow-x-clip bg-[var(--bg-canvas)] pb-16 text-[var(--text-primary)] lg:pb-0">
+      <Suspense fallback={null}>
+        {commandPaletteOpen && <CommandPalette />}
+        {copilotOpen && <CopilotPanel />}
+        {tourOpen && <OnboardingTour />}
+      </Suspense>
 
-        <Suspense fallback={null}>
-          {commandPaletteOpen && <CommandPalette />}
-          {copilotOpen && <CopilotPanel />}
-          {tourOpen && <OnboardingTour />}
-        </Suspense>
+      <div className="flex min-h-screen">
+        <Sidebar />
 
-        {offline && (
-          <div className="flex items-center justify-center gap-2 bg-[#A15C00] px-4 py-2 text-[13px] font-bold text-white">
-            <WifiOff className="h-4 w-4" />
-            You are offline. Workspace changes are cached locally.
-          </div>
-        )}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopNavbar />
 
-        <div className="flex">
-          <Sidebar />
+          {offline && (
+            <div className="flex items-center justify-center gap-2 border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-[12.5px] font-medium text-amber-800 dark:text-amber-300">
+              <WifiOff className="h-3.5 w-3.5" />
+              You are offline. Workspace changes are cached locally.
+            </div>
+          )}
 
-          <main className="min-w-0 flex-1 overflow-x-clip px-3 py-4 sm:px-5 lg:px-6">
-            <div className="mx-auto max-w-[1340px]">
+          <main className="min-w-0 flex-1 overflow-x-clip px-4 py-5 sm:px-5 lg:px-6">
+            <div className="w-full">
               <Breadcrumbs currentPage={currentPage} />
               <ErrorBoundary resetKey={location.pathname}>
                 <AnimatedOutlet />
@@ -127,20 +122,9 @@ export const DashboardLayout: React.FC = () => {
             </div>
           </main>
         </div>
-
-        {/* Lightweight Copilot Floating Trigger (loads Copilot chunk lazily on click or Ctrl+J) */}
-        <button
-          type="button"
-          onClick={() => setCopilotOpen(true)}
-          aria-label="Ask DevLink AI"
-          className="btn-primary fixed bottom-16 right-4 z-40 inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold lg:bottom-4"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Ask DevLink AI</span>
-        </button>
-
-        <MobileBottomNav />
       </div>
+
+      <MobileBottomNav />
     </div>
   );
 };

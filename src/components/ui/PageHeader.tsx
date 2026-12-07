@@ -6,6 +6,7 @@ interface PageHeaderProps {
   title: string;
   subtitle?: string;
   nextStep?: string;
+  badge?: React.ReactNode;
   action?: React.ReactNode;
   secondaryActions?: React.ReactNode;
   tabs?: React.ReactNode;
@@ -15,40 +16,35 @@ interface PageHeaderProps {
 export const PageHeader: React.FC<PageHeaderProps> = ({
   title,
   subtitle,
-  nextStep,
+  badge,
   action,
   secondaryActions,
   tabs,
   className,
 }) => {
   return (
-    <div className={cn('mb-4 space-y-2', className)}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <MotionTitle
-            tabIndex={-1}
-            className="font-serif text-[22px] font-extrabold leading-tight tracking-tight text-[var(--ink)] outline-none sm:text-[24px]"
-          >
-            {title}
-          </MotionTitle>
+    <div className={cn('mb-5 space-y-3', className)}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <MotionTitle
+              tabIndex={-1}
+              className="text-[22px] font-semibold leading-tight tracking-[-0.025em] text-[var(--text-primary)] outline-none sm:text-[24px]"
+            >
+              {title}
+            </MotionTitle>
+            {badge}
+          </div>
           {subtitle && (
             <MotionItem>
-              <p className="mt-0.5 text-[13px] text-[var(--ink-2)]">{subtitle}</p>
-            </MotionItem>
-          )}
-          {nextStep && (
-            <MotionItem>
-              <p className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[var(--paper-2)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-2)] dark:border-white/10">
-                <span className="font-bold uppercase tracking-[0.06em] text-[var(--ink-3)]">
-                  Next:
-                </span>
-                <span>{nextStep}</span>
+              <p className="max-w-2xl text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
+                {subtitle}
               </p>
             </MotionItem>
           )}
         </div>
         {(secondaryActions || action) && (
-          <MotionItem className="flex flex-wrap items-center gap-2">
+          <MotionItem className="flex shrink-0 flex-wrap items-center gap-2">
             {secondaryActions}
             {action}
           </MotionItem>

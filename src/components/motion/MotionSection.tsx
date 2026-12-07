@@ -136,17 +136,13 @@ interface MotionCardProps {
 }
 
 /**
- * Two-phase card wrapper:
- * 1. Empty card shell fades in (surface, border, shadow).
- * 2. ~120ms later, inner content blurs in from 8px to sharp and clears filter to none.
- * Includes a desktop-only rAF cursor-following spotlight (6% opacity) when hoverable.
+ * Two-phase card wrapper with subtle hover lift and optional cursor spotlight.
  */
 export const MotionCard: React.FC<MotionCardProps> = ({
   children,
   className,
   interactive = true,
   hoverable = true,
-  screws = false,
 }) => {
   const { reduced, lowEnd } = useMotionPrefs();
   const shellRef = useRef<HTMLDivElement | null>(null);
@@ -177,26 +173,18 @@ export const MotionCard: React.FC<MotionCardProps> = ({
       variants={reduced ? REDUCED_FADE_VARIANTS : cardShell}
       initial="initial"
       animate="animate"
-      whileHover={!reduced && canHover ? { y: -2 } : undefined}
-      whileTap={!reduced && canHover ? { scale: 0.99 } : undefined}
+      whileHover={!reduced && canHover ? { y: -1.5 } : undefined}
+      whileTap={!reduced && canHover ? { scale: 0.995 } : undefined}
       onMouseMove={handleMouseMove}
-      className={cn((enableSpotlight || screws) && 'relative', enableSpotlight && 'group', shellClass)}
+      className={cn(enableSpotlight && 'relative group', shellClass)}
     >
-      {screws && (
-        <>
-          <span aria-hidden="true" className="skeuo-screw absolute left-3 top-3 z-10" />
-          <span aria-hidden="true" className="skeuo-screw absolute right-3 top-3 z-10" />
-          <span aria-hidden="true" className="skeuo-screw absolute bottom-3 left-3 z-10" />
-          <span aria-hidden="true" className="skeuo-screw absolute bottom-3 right-3 z-10" />
-        </>
-      )}
       {enableSpotlight && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 hidden rounded-[inherit] opacity-0 transition-opacity duration-200 group-hover:opacity-100 lg:block"
           style={{
             background:
-              'radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(10, 10, 10, 0.06), transparent 70%)',
+              'radial-gradient(260px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(79, 70, 229, 0.045), transparent 70%)',
           }}
         />
       )}
@@ -227,11 +215,11 @@ const WordSpan: React.FC<{ word: string; index: number }> = ({ word, index }) =>
   return (
     <m.span
       ref={spanRef}
-      initial={{ opacity: 0, filter: 'blur(8px)', y: 6 }}
+      initial={{ opacity: 0, filter: 'blur(6px)', y: 4 }}
       animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
       transition={{
-        duration: 0.3,
-        delay: Math.min(index, 5) * 0.04,
+        duration: 0.24,
+        delay: Math.min(index, 5) * 0.03,
         ease: MOTION_EASINGS.enter,
       }}
       onAnimationComplete={(def) => clearFilterOnComplete(spanRef.current, def)}
@@ -242,9 +230,6 @@ const WordSpan: React.FC<{ word: string; index: number }> = ({ word, index }) =>
   );
 };
 
-/**
- * Heading blur-sharpens word by word (40ms per word, capped at 6 words).
- */
 export const MotionTitle: React.FC<MotionTitleProps> = ({
   children,
   as = 'h1',

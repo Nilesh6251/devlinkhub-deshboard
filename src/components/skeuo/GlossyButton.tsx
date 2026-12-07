@@ -8,7 +8,7 @@ export const GlossyButton = React.forwardRef<
   <button
     ref={ref}
     className={cn(
-      'btn-primary inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[12px] px-4 text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] disabled:pointer-events-none disabled:opacity-50',
+      'btn-primary inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg px-4 text-[13.5px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] disabled:pointer-events-none disabled:opacity-50',
       className
     )}
     {...props}

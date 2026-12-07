@@ -17,10 +17,6 @@ interface MotionTabsProps<T extends string> {
   children?: React.ReactNode;
 }
 
-/**
- * Shared segmented tab strip with a gliding layoutId indicator pill
- * and horizontal direction-aware tab panel transitions.
- */
 export function MotionTabs<T extends string>({
   items,
   value,
@@ -45,7 +41,7 @@ export function MotionTabs<T extends string>({
       <div
         role="tablist"
         className={cn(
-          'inset inline-flex flex-wrap items-center gap-1 rounded-[16px] p-1',
+          'inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] p-1',
           className
         )}
       >
@@ -59,10 +55,10 @@ export function MotionTabs<T extends string>({
               aria-selected={active}
               onClick={() => handleSelect(item.value)}
               className={cn(
-                'relative min-h-[38px] rounded-[12px] px-4 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]',
+                'relative inline-flex min-h-[34px] items-center rounded-lg px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]',
                 active
-                  ? 'text-[var(--ink)]'
-                  : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
+                  ? 'font-semibold text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               )}
             >
               {active && (
@@ -71,9 +67,9 @@ export function MotionTabs<T extends string>({
                   transition={
                     reduced
                       ? { duration: 0.1 }
-                      : { type: 'spring', stiffness: 380, damping: 34 }
+                      : { type: 'spring', stiffness: 420, damping: 36 }
                   }
-                  className="raised absolute inset-0 rounded-[12px]"
+                  className="absolute inset-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm"
                 />
               )}
               <span className="relative z-10">{item.label}</span>

@@ -1,13 +1,10 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { Compass, Home, LogIn } from 'lucide-react';
 import { DevLinkLogo } from '@/components/ui/DevLinkLogo';
 import { MotionCard, MotionPage, MotionStack } from '@/components/motion';
-import { useAppStore } from '@/store/useAppStore';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
-export const NotFoundPage: React.FC = () => {
-  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
+export const NotFoundPage = ({ signedIn: isAuthenticated = false }: { signedIn?: boolean }) => {
   usePageMeta('404 Page Not Found — DevLinkHub', 'The requested page could not be found.');
 
   return (

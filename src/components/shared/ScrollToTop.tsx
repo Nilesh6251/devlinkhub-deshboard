@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 /**
- * Scrolls smoothly to hash targets or resets scroll position to top on route navigation.
+ * Jumps to hash targets or resets scroll position on navigation.
  */
 export const ScrollToTop: React.FC = () => {
   const { pathname, hash } = useLocation();
@@ -12,7 +12,7 @@ export const ScrollToTop: React.FC = () => {
       const id = hash.slice(1);
       const target = document.getElementById(id);
       if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
+          target.scrollIntoView({ behavior: 'auto' });
         return;
       }
     }

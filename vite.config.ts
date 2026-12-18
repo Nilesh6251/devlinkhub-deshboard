@@ -4,6 +4,7 @@ import viteCompression from 'vite-plugin-compression';
 import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
 import path from 'path';
+import { createApi } from './server/api.mjs';
 
 const NGROK_ALLOWED_HOSTS = [
   '.ngrok-free.app',
@@ -15,14 +16,30 @@ const NGROK_ALLOWED_HOSTS = [
 
 export default defineConfig({
   server: {
-    host: true,
+    host: 'localhost',
+    fs: {
+      deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.devlinkhub/**', '**/*.sqlite*'],
+    },
     allowedHosts: NGROK_ALLOWED_HOSTS,
   },
   preview: {
-    host: true,
+    host: 'localhost',
     allowedHosts: NGROK_ALLOWED_HOSTS,
   },
   plugins: [
+    {
+      name: 'devlinkhub-api',
+      configureServer(server) {
+        const api = createApi({ demo: true });
+        server.middlewares.use('/api', api);
+        server.httpServer?.once('close', api.close);
+      },
+      configurePreviewServer(server) {
+        const api = createApi({ demo: true });
+        server.middlewares.use('/api', api);
+        server.httpServer?.once('close', api.close);
+      },
+    },
     react(),
     viteCompression({ algorithm: 'gzip', ext: '.gz', threshold: 1024 }),
     viteCompression({ algorithm: 'brotliCompress', ext: '.br', threshold: 1024 }),
@@ -71,7 +88,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
-          if (id.includes('react-dom') || id.includes('/react/') || id.includes('\\react\\')) {
+          if (/node_modules[\\/](react-dom|react|scheduler)[\\/]/.test(id)) {
             return 'react-vendor';
           }
           if (id.includes('react-router')) return 'router';
@@ -85,7 +102,6 @@ export default defineConfig({
           if (id.includes('@tanstack/react-query')) return 'query';
           if (id.includes('@radix-ui')) return 'radix';
           if (id.includes('lucide-react')) return 'icons';
-          if (id.includes('xlsx')) return 'xlsx';
           return undefined;
         },
       },

@@ -1,6 +1,5 @@
 import React from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
-import { GradientButton } from '@/components/ui/GradientButton';
 
 interface Props {
   children: React.ReactNode;
@@ -37,13 +36,13 @@ export class ErrorBoundary extends React.Component<Props, State> {
           <p className="mt-2 max-w-md text-sm text-[var(--text-muted)]">
             An unexpected rendering error occurred. Reload to restore your workspace.
           </p>
-          <GradientButton
-            className="mt-5"
+          <button
+            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-white"
             onClick={() => window.location.reload()}
           >
             <RotateCcw className="h-4 w-4" />
             Reload Dashboard
-          </GradientButton>
+          </button>
         </div>
       );
     }

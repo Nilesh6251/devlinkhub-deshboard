@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { DevLinkLogo } from '@/components/ui/DevLinkLogo';
-import { MotionPage, MotionStack } from '@/components/motion';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 const LegalShell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -19,11 +18,9 @@ const LegalShell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     </header>
 
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
-      <MotionPage>
-        <MotionStack className="rounded-2xl border border-slate-200 bg-white p-6 shadow-saas sm:p-10">
-          {children}
-        </MotionStack>
-      </MotionPage>
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-saas sm:p-10">
+        {children}
+      </div>
     </main>
 
     <footer className="border-t border-slate-200 bg-white px-6 py-5 text-[12.5px] font-medium text-slate-500 lg:px-10">
@@ -43,7 +40,10 @@ const LegalShell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 );
 
 export const PrivacyPage: React.FC = () => {
-  usePageMeta('Privacy Policy — DevLinkHub', 'How DevLinkHub handles developer and organizer data.');
+  usePageMeta(
+    'Privacy Policy — DevLinkHub',
+    'How DevLinkHub handles developer and organizer data.'
+  );
 
   return (
     <LegalShell>
@@ -56,9 +56,9 @@ export const PrivacyPage: React.FC = () => {
         <div>
           <h2 className="text-[17px] font-semibold text-slate-900">1. Information we collect</h2>
           <p className="mt-2">
-            When you join an initiative or create a profile, DevLinkHub stores the details you
-            provide (name, email, college or organization, skills, and repository links) to support
-            team matching, submissions, and certificates.
+            DevLinkHub stores the name and email address you provide when you create an account or
+            register for an event. It also records check-ins, team membership, submitted project
+            links, scores and judging notes.
           </p>
         </div>
         <div>
@@ -66,9 +66,8 @@ export const PrivacyPage: React.FC = () => {
             2. How event organizers access registration data
           </h2>
           <p className="mt-2">
-            Organizers of hackathons you explicitly register for can view participant roster details
-            needed to verify eligibility, match squads, coordinate mentor slots, and issue
-            certificates.
+            The organizer of an event you register for can view and export your registration
+            details, manage teams and submissions, and prepare participation certificates.
           </p>
         </div>
         <div>
@@ -77,7 +76,8 @@ export const PrivacyPage: React.FC = () => {
           </h2>
           <p className="mt-2">
             You may update your profile details anytime in Settings or request account deletion by
-            writing to <strong className="font-semibold text-slate-900">hello@devlinkhub.dev</strong>.
+            writing to{' '}
+            <strong className="font-semibold text-slate-900">hello@devlinkhub.dev</strong>.
           </p>
         </div>
       </div>
@@ -86,7 +86,10 @@ export const PrivacyPage: React.FC = () => {
 };
 
 export const TermsPage: React.FC = () => {
-  usePageMeta('Terms of Service — DevLinkHub', 'Terms governing participation and hosting on DevLinkHub.');
+  usePageMeta(
+    'Terms of Service — DevLinkHub',
+    'Terms governing participation and hosting on DevLinkHub.'
+  );
 
   return (
     <LegalShell>
@@ -118,8 +121,8 @@ export const TermsPage: React.FC = () => {
             3. Verification &amp; Certificates
           </h2>
           <p className="mt-2">
-            QR-verified certificates reflect recorded participation or award status for a given
-            initiative and may be revoked if submissions violate event rules.
+            Organizers are responsible for confirming participation before issuing a certificate.
+            Contact the event organizer if you need to verify a certificate.
           </p>
         </div>
       </div>

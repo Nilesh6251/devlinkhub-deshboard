@@ -1,227 +1,197 @@
-import React, { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
-import { useAppStore } from '@/store/useAppStore';
-import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { ScrollToTop } from '@/components/shared/ScrollToTop';
-import { MotionProvider, TopProgressBar } from '@/components/motion';
-import { CardSkeleton, TableSkeleton } from '@/components/ui/Skeletons';
+import { useAppStore } from '@/store/useAppStore';
+import { Auth, PublicPage, RegistrationPage, organizerDestination } from './hosting/Public';
+import { Shell } from './hosting/Shell';
+import { request, type Session } from './hosting/model';
+import { Blank } from './hosting/ui';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function lazyWithRetry<T extends React.ComponentType<any>>(
-  importer: () => Promise<{ default: T }>
-) {
-  return lazy(async () => {
-    try {
-      const mod = await importer();
-      sessionStorage.removeItem('dlh-chunk-retry');
-      return mod;
-    } catch (err) {
-      if (!sessionStorage.getItem('dlh-chunk-retry')) {
-        sessionStorage.setItem('dlh-chunk-retry', '1');
-        window.location.reload();
-        await new Promise<void>(() => {});
-      }
-      throw err;
-    }
-  });
-}
-
-const AuthPage = lazyWithRetry(() =>
-  import('@/pages/AuthPages').then((m) => ({ default: m.AuthPage }))
+const Overview = lazy(() => import('./hosting/Overview').then((m) => ({ default: m.Overview })));
+const Participants = lazy(() =>
+  import('./hosting/Management').then((m) => ({ default: m.Participants }))
 );
-const OnboardingPage = lazyWithRetry(() =>
-  import('@/pages/OnboardingPage').then((m) => ({ default: m.OnboardingPage }))
+const Projects = lazy(() => import('./hosting/Management').then((m) => ({ default: m.Projects })));
+const Posts = lazy(() => import('./hosting/Management').then((m) => ({ default: m.Posts })));
+const ActivityPage = lazy(() =>
+  import('./hosting/Management').then((m) => ({ default: m.ActivityPage }))
 );
-const PrivacyPage = lazyWithRetry(() =>
+const Account = lazy(() => import('./hosting/Account').then((m) => ({ default: m.Account })));
+const Events = lazy(() => import('./hosting/Account').then((m) => ({ default: m.Events })));
+const Help = lazy(() => import('./hosting/Account').then((m) => ({ default: m.Help })));
+const Examples = lazy(() => import('./hosting/Examples'));
+const PrivacyPage = lazy(() =>
   import('@/pages/LegalPages').then((m) => ({ default: m.PrivacyPage }))
 );
-const TermsPage = lazyWithRetry(() =>
-  import('@/pages/LegalPages').then((m) => ({ default: m.TermsPage }))
-);
-
-const OrganizerDashboardPage = lazyWithRetry(() =>
-  import('@/pages/OrganizerDashboardPage').then((m) => ({ default: m.OrganizerDashboardPage }))
-);
-const AnalyticsPage = lazyWithRetry(() =>
-  import('@/pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
-);
-const TimelinePage = lazyWithRetry(() =>
-  import('@/pages/TimelinePage').then((m) => ({ default: m.TimelinePage }))
-);
-const DataCenterPage = lazyWithRetry(() =>
-  import('@/pages/DataCenterPage').then((m) => ({ default: m.DataCenterPage }))
-);
-const ActionCenterPage = lazyWithRetry(() =>
-  import('@/pages/ActionCenterPage').then((m) => ({ default: m.ActionCenterPage }))
-);
-const TeamDirectoryPage = lazyWithRetry(() =>
-  import('@/pages/TeamDirectoryPage').then((m) => ({ default: m.TeamDirectoryPage }))
-);
-const EvaluatorManagementPage = lazyWithRetry(() =>
-  import('@/pages/EvaluatorManagementPage').then((m) => ({ default: m.EvaluatorManagementPage }))
-);
-const MentorManagementPage = lazyWithRetry(() =>
-  import('@/pages/MentorManagementPage').then((m) => ({ default: m.MentorManagementPage }))
-);
-const CommunicationsPage = lazyWithRetry(() =>
-  import('@/pages/CommunicationsPage').then((m) => ({ default: m.CommunicationsPage }))
-);
-const CertificatesPage = lazyWithRetry(() =>
-  import('@/pages/CertificatesPage').then((m) => ({ default: m.CertificatesPage }))
-);
-const EventReportPage = lazyWithRetry(() =>
-  import('@/pages/EventReportPage').then((m) => ({ default: m.EventReportPage }))
-);
-const ProfilePage = lazyWithRetry(() =>
-  import('@/pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
-);
-const WorkspaceSettingsPage = lazyWithRetry(() =>
-  import('@/pages/WorkspaceSettingsPage').then((m) => ({ default: m.WorkspaceSettingsPage }))
-);
-const LockedPage = lazyWithRetry(() =>
-  import('@/pages/LockedPage').then((m) => ({ default: m.LockedPage }))
-);
-const BuildPulsePage = lazyWithRetry(() =>
-  import('@/pages/BuildPulsePage').then((m) => ({ default: m.BuildPulsePage }))
-);
-const DemoDayPage = lazyWithRetry(() =>
-  import('@/pages/DemoDayPage').then((m) => ({ default: m.DemoDayPage }))
-);
-const MotionPlaygroundPage = lazyWithRetry(() =>
-  import('@/pages/MotionPlaygroundPage').then((m) => ({ default: m.MotionPlaygroundPage }))
-);
-const NotFoundPage = lazyWithRetry(() =>
+const TermsPage = lazy(() => import('@/pages/LegalPages').then((m) => ({ default: m.TermsPage })));
+const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60_000,
-      gcTime: 30 * 60_000,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
-
-const PageFallback: React.FC = () => (
-  <>
-    <TopProgressBar />
-    <div className="mx-auto max-w-7xl space-y-6 p-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <CardSkeleton />
-        <CardSkeleton />
-        <CardSkeleton />
-        <CardSkeleton />
-      </div>
-      <TableSkeleton rows={6} />
-    </div>
-  </>
-);
-
-const RootRedirect: React.FC = () => {
-  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
-  return <Navigate to={isAuthenticated ? '/app' : '/login'} replace />;
+const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 10000 } } });
+const redirects: Record<string, string> = {
+  'data-center': 'participants',
+  timeline: 'schedule',
+  'live-activity': 'activity',
+  'action-center': 'teams',
+  evaluators: 'judging',
+  communications: 'announcements',
+  report: 'analytics',
+  pulse: 'activity',
+  'demo-day': 'judging',
+  guides: 'help',
+  moderators: 'settings',
+  mentors: 'help',
 };
 
-export function App() {
+function OrganizerApp() {
+  const { pathname, search } = useLocation();
+  const { data, error, refetch } = useQuery({
+    queryKey: ['session'],
+    queryFn: async () => {
+      const session = await request<Session>('/session');
+      if (
+        location.pathname === '/' &&
+        session.demoEnabled &&
+        !session.user &&
+        !sessionStorage.getItem('dl-logged-out')
+      )
+        return request<Session>('/demo', {});
+      return session;
+    },
+    refetchInterval: 30000,
+  });
+  if (error)
+    return (
+      <div className="dl">
+        <Blank title="Unable to connect to your workspace">
+          <button className="btn" onClick={() => refetch()}>
+            Try again
+          </button>
+        </Blank>
+      </div>
+    );
+  if (!data)
+    return (
+      <p className="p-8" role="status">
+        Loading workspace…
+      </p>
+    );
+  const home = data.user ? '/app' : '/login';
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to={home} replace />} />
+      <Route
+        path="/login"
+        element={
+          data.user && !data.user.demo ? (
+            <Navigate to={organizerDestination(search)} replace />
+          ) : (
+            <Auth key="login" signup={false} demo={!data.user && data.demoEnabled} />
+          )
+        }
+      />
+      <Route
+        path="/signup"
+        element={
+          data.user && !data.user.demo ? (
+            <Navigate to={organizerDestination(search)} replace />
+          ) : (
+            <Auth key="signup" signup demo={false} />
+          )
+        }
+      />
+      <Route path="/onboarding" element={<Navigate to={home} replace />} />
+      <Route path="/profile" element={<Navigate to="/app/profile" replace />} />
+      <Route path="/settings" element={<Navigate to="/app/settings" replace />} />
+      <Route path="/app" element={<Shell key={data.user?.id} session={data} />}>
+        <Route index element={<Overview />} />
+        <Route path="events" element={<Events />} />
+        <Route path="analytics" element={<Overview analytics />} />
+        <Route path="participants" element={<Participants />} />
+        <Route path="teams" element={<Projects mode="Teams" />} />
+        <Route path="submissions" element={<Projects mode="Submissions" />} />
+        <Route path="judging" element={<Projects mode="Judging" />} />
+        <Route path="schedule" element={<Posts schedule />} />
+        <Route path="announcements" element={<Posts />} />
+        <Route path="certificates" element={<Participants certificates />} />
+        <Route path="activity" element={<ActivityPage />} />
+        <Route path="settings" element={<Account />} />
+        <Route path="profile" element={<Account profile />} />
+        <Route path="help" element={<Help />} />
+        {data.user?.demo && <Route path="examples/:tool" element={<Examples />} />}
+        {Object.entries(redirects).map(([path, to]) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <Navigate
+                replace
+                to={
+                  '/app/' +
+                  (data.user?.demo &&
+                  [
+                    'mentors',
+                    'evaluators',
+                    'timeline',
+                    'action-center',
+                    'pulse',
+                    'demo-day',
+                    'communications',
+                    'report',
+                  ].includes(path)
+                    ? 'examples/' + path
+                    : to)
+                }
+              />
+            }
+          />
+        ))}
+      </Route>
+      <Route path="*" element={<NotFoundPage key={pathname} signedIn={!!data.user} />} />
+    </Routes>
+  );
+}
+
+export default function App() {
   const theme = useAppStore((s) => s.theme);
-
   useEffect(() => {
-    const root = document.documentElement;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-
-    const apply = () => {
-      const darkActive = theme === 'dark' || (theme === 'system' && mq.matches);
-      root.classList.toggle('dark', darkActive);
-    };
-
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const apply = () =>
+      document.documentElement.classList.toggle(
+        'dark',
+        theme === 'dark' || (theme === 'system' && mq.matches)
+      );
     apply();
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
   }, [theme]);
-
-  const resolvedToastTheme =
-    theme === 'system'
-      ? window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light'
-      : theme;
-
   return (
     <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <MotionProvider>
-          <BrowserRouter
-            future={{
-              v7_startTransition: true,
-              v7_relativeSplatPath: true,
-            }}
+      <QueryClientProvider client={client}>
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <ScrollToTop />
+          <Suspense
+            fallback={
+              <p className="p-8" role="status">
+                Loading…
+              </p>
+            }
           >
-            <ScrollToTop />
-            <Suspense fallback={<PageFallback />}>
-              <Routes>
-                {/* Entry Redirect */}
-                <Route path="/" element={<RootRedirect />} />
-
-                {/* Public Auth & Legal Routes */}
-                <Route path="/login" element={<AuthPage mode="login" />} />
-                <Route path="/signup" element={<AuthPage mode="signup" />} />
-                <Route path="/forgot-password" element={<AuthPage mode="forgot" />} />
-                <Route path="/verify-email" element={<AuthPage mode="verify" />} />
-                <Route path="/onboarding" element={<OnboardingPage />} />
-                <Route path="/privacy" element={<PrivacyPage />} />
-                <Route path="/terms" element={<TermsPage />} />
-
-                {/* Private Authenticated Organizer Dashboard Shell */}
-                <Route path="/app" element={<DashboardLayout />}>
-                  <Route index element={<OrganizerDashboardPage />} />
-                  <Route path="analytics" element={<AnalyticsPage />} />
-                  <Route path="timeline" element={<TimelinePage />} />
-                  <Route path="data-center" element={<DataCenterPage />} />
-                  <Route path="action-center" element={<ActionCenterPage />} />
-                  <Route path="teams" element={<TeamDirectoryPage />} />
-                  <Route path="evaluators" element={<EvaluatorManagementPage />} />
-                  <Route path="mentors" element={<MentorManagementPage />} />
-                  <Route path="communications" element={<CommunicationsPage />} />
-                  <Route path="certificates" element={<CertificatesPage />} />
-                  <Route path="report" element={<EventReportPage />} />
-                  <Route path="pulse" element={<BuildPulsePage />} />
-                  <Route path="demo-day" element={<DemoDayPage />} />
-                  <Route path="profile" element={<ProfilePage />} />
-                  <Route path="settings" element={<WorkspaceSettingsPage />} />
-                  <Route path="moderators" element={<LockedPage feature="Moderators" />} />
-                  <Route path="guides" element={<LockedPage feature="Guides" />} />
-                </Route>
-
-                {/* Top-level profile & settings routes protected by DashboardLayout */}
-                <Route element={<DashboardLayout />}>
-                  <Route path="/profile" element={<ProfilePage />} />
-                  <Route path="/settings" element={<WorkspaceSettingsPage />} />
-                </Route>
-
-                {/* Dev-only Motion Playground */}
-                {import.meta.env.DEV && (
-                  <Route path="/dev/motion" element={<MotionPlaygroundPage />} />
-                )}
-
-                {/* Branded 404 Catch-All */}
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
-          </BrowserRouter>
-          <Toaster
-            richColors
-            position="bottom-right"
-            theme={resolvedToastTheme}
-          />
-        </MotionProvider>
+            <Routes>
+              <Route path="/events/:id" element={<PublicPage />} />
+              <Route path="/events/:id/register" element={<RegistrationPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="*" element={<OrganizerApp />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+        <Toaster position="bottom-right" theme={theme} richColors />
       </QueryClientProvider>
     </ErrorBoundary>
   );
 }
-
-export default App;

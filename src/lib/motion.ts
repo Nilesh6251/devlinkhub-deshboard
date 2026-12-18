@@ -25,9 +25,9 @@ export const MOTION_SPRING = {
 export const DRAWER_SPRING = MOTION_SPRING;
 
 export const REDUCED_FADE_VARIANTS: Variants = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.1 } },
-  exit: { opacity: 0, transition: { duration: 0.1 } },
+  initial: { opacity: 1 },
+  animate: { opacity: 1, transition: { duration: 0 } },
+  exit: { opacity: 1, transition: { duration: 0 } },
 };
 
 export interface PageTransitionCustom {
@@ -368,7 +368,11 @@ export function useMotionPrefs() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  const reduced = reduceAnimations || osPrefersReduced;
+  const reduced =
+    !import.meta.env.DEV ||
+    window.location.pathname !== '/dev/motion' ||
+    reduceAnimations ||
+    osPrefersReduced;
 
   const pick = (variants: Variants): Variants => (reduced ? REDUCED_FADE_VARIANTS : variants);
 

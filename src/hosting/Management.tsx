@@ -13,6 +13,7 @@ import {
   FileBadge,
   Copy,
 } from 'lucide-react';
+import { BarChart3, CheckCircle2, Clock3, Users } from 'lucide-react';
 import {
   dateTime,
   fmt,
@@ -30,8 +31,9 @@ import {
 import { Blank, Form, Heading, Popup } from './ui';
 import { PersonFields, ProjectFields, Confirmation } from './Public';
 import { Feed } from './Overview';
-import { deleteLocalRegistration, getLocalRegistrations, type LocalRegistration } from './localRegistrations';
+import { deleteLocalRegistration, getLocalRegistrations, saveLocalRegistration, updateLocalRegistration, type LocalRegistration } from './localRegistrations';
 import { getRegistrationForm } from './formBuilder';
+import { StatsGrid } from './Stats';
 
 function Directory({
   columns,
@@ -199,11 +201,7 @@ export function Participants({ certificates = false }: { certificates?: boolean 
         )}
       </Heading>
       {!certificates && (
-        <div className="stats-grid">
-          <div className="dl-panel padded"><small>Total registrations</small><h2>{people.length}</h2></div>
-          <div className="dl-panel padded"><small>Confirmed registrations</small><h2>{localPeople.filter((p) => p.status === 'Confirmed').length}</h2></div>
-          <div className="dl-panel padded"><small>Available seats</small><h2>{Math.max(0, event.capacity - localPeople.length)}</h2></div>
-        </div>
+        <StatsGrid items={[{ label: 'Total registrations', value: people.length, caption: 'All participants', icon: Users, tone: 'purple', to: '/app/participants' }, { label: 'Confirmed registrations', value: localPeople.filter((p) => p.status === 'Confirmed').length, caption: 'Confirmed', icon: CheckCircle2, tone: 'green' }, { label: 'Pending registrations', value: localPeople.filter((p) => p.status === 'Pending').length, caption: 'Needs review', icon: Clock3, tone: 'amber' }, { label: 'Available seats', value: Math.max(0, event.capacity - localPeople.length), caption: `of ${event.capacity} capacity`, icon: Users, tone: 'blue', progress: event.capacity ? ((event.capacity - localPeople.length) / event.capacity) * 100 : 0 }]} />
       )}
       {certificates && <p>Open a participant’s certificate to print it or save it as a PDF.</p>}
       <Directory
@@ -227,7 +225,9 @@ export function Participants({ certificates = false }: { certificates?: boolean 
               label="Add participant"
               cancel={close}
               save={async (form) => {
-                setReceipt(await mutate<Receipt>('register', Object.fromEntries(form)));
+                const local = saveLocalRegistration(event, Object.fromEntries([...form].map(([key, value]) => [key, String(value)])));
+                setLocalPeople(getLocalRegistrations(event.id));
+                setReceipt({ receipt: local.registrationId });
               }}
             >
               <PersonFields event={event} admin />
@@ -269,6 +269,10 @@ export function Participants({ certificates = false }: { certificates?: boolean 
                 {teams.get(selected.team || '') || 'No team'} ·{' '}
                 {selected.checked ? 'Checked in' : 'Registered'}
               </p>
+              {localPeople.some((person) => person.id === selected.id) && <div className="actions participant-status-actions">
+                <button className="btn small" onClick={() => { updateLocalRegistration(event.id, selected.id, { status: 'Confirmed' }); setLocalPeople(getLocalRegistrations(event.id)); toast.success('Registration confirmed'); }}>Confirm</button>
+                <button className="btn small" onClick={() => { updateLocalRegistration(event.id, selected.id, { status: 'Pending' }); setLocalPeople(getLocalRegistrations(event.id)); toast.success('Registration marked pending'); }}>Mark pending</button>
+              </div>}
             </div>
             {confirm ? (
               <Form
@@ -304,6 +308,7 @@ export function Projects({ mode }: { mode: 'Teams' | 'Submissions' | 'Judging' }
   const [selected, setSelected] = useState<Team>();
   const [score, setScore] = useState(false);
   const [filter, setFilter] = useState('All scores');
+  const [view, setView] = useState<'list' | 'grid'>('list');
   const members = new Map<string, Person[]>();
   for (const p of data.people)
     if (p.team) {
@@ -350,6 +355,8 @@ export function Projects({ mode }: { mode: 'Teams' | 'Submissions' | 'Judging' }
   return (
     <>
       <Heading title={mode}>
+        {mode === 'Teams' && <button className="btn primary" onClick={() => toast.info('Create a team by adding a participant with a team name.') }><Plus /> Create team</button>}
+        <button className="btn" aria-pressed={view === 'grid'} onClick={() => setView(view === 'grid' ? 'list' : 'grid')}>{view === 'grid' ? 'List view' : 'Grid view'}</button>
         <button
           className="btn"
           onClick={() =>
@@ -375,6 +382,7 @@ export function Projects({ mode }: { mode: 'Teams' | 'Submissions' | 'Judging' }
             ? 'Teams are ranked by score. Scoring a submission locks it for editing.'
             : 'Only submitted projects are listed. You can also record a project from Teams.'}
       </p>
+      <StatsGrid items={mode === 'Submissions' ? [{ label: 'Total projects', value: teams.filter((t) => t.project).length, caption: 'Projects in workspace', icon: BarChart3, tone: 'purple' }, { label: 'Submitted projects', value: teams.filter((t) => t.submitted).length, caption: 'Submitted', icon: CheckCircle2, tone: 'green', progress: teams.length ? teams.filter((t) => t.submitted).length / teams.length * 100 : 0 }, { label: 'Pending submissions', value: teams.filter((t) => !t.submitted).length, caption: 'Awaiting submission', icon: Clock3, tone: 'amber' }, { label: 'Evaluated projects', value: teams.filter((t) => t.score !== null).length, caption: 'Scored projects', icon: Users, tone: 'blue' }] : [{ label: 'Total teams', value: teams.length, caption: 'Teams formed', icon: Users, tone: 'purple' }, { label: 'Team members', value: teams.reduce((n, t) => n + (members.get(t.id)?.length || 0), 0), caption: 'Registered members', icon: Users, tone: 'green' }, { label: 'Complete teams', value: teams.filter((t) => (members.get(t.id)?.length || 0) >= 2).length, caption: 'Ready to submit', icon: CheckCircle2, tone: 'blue' }, { label: 'Incomplete teams', value: teams.filter((t) => (members.get(t.id)?.length || 0) < 2).length, caption: 'Needs members', icon: Clock3, tone: 'amber' }]} />
       <Directory
         columns={['Team', 'Project', 'Submitted', 'Score', 'Actions']}
         rows={rows}

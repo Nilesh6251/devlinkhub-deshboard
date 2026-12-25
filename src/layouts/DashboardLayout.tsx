@@ -53,7 +53,6 @@ export const DashboardLayout: React.FC = () => {
   const commandPaletteOpen = useAppStore((s) => s.commandPaletteOpen);
   const copilotOpen = useAppStore((s) => s.copilotOpen);
   const tourOpen = useAppStore((s) => s.tourOpen);
-  const setCommandPaletteOpen = useAppStore((s) => s.setCommandPaletteOpen);
   const setCopilotOpen = useAppStore((s) => s.setCopilotOpen);
   const setShortcutsOpen = useAppStore((s) => s.setShortcutsOpen);
 
@@ -77,9 +76,6 @@ export const DashboardLayout: React.FC = () => {
   }, []);
 
   useGlobalShortcuts({
-    onToggleCommandPalette: () =>
-      setCommandPaletteOpen(!useAppStore.getState().commandPaletteOpen),
-    onOpenCommandPalette: () => setCommandPaletteOpen(true),
     onToggleCopilot: () => setCopilotOpen(!useAppStore.getState().copilotOpen),
     onToggleShortcuts: () => setShortcutsOpen(!useAppStore.getState().shortcutsOpen),
     onNavigateDashboard: () => navigate('/app'),

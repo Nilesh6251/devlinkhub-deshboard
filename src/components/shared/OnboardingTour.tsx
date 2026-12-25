@@ -15,7 +15,7 @@ const tourSteps = [
   },
   {
     title: 'Keyboard Speed & Instant Exports',
-    body: 'Press Ctrl+K or / for the Command Palette, G then A for Insights, and export verified rosters to CSV or Excel.',
+    body: 'Use the workspace search bar to find pages and records, then export verified rosters to CSV or Excel.',
   },
 ];
 

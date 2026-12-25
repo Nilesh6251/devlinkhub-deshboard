@@ -7,6 +7,7 @@ export type HostEvent = {
   start: string;
   end: string;
   registrationEnd?: string | null;
+  registrationStart?: string | null;
   mode: 'Online' | 'In person' | 'Hybrid';
   location: string;
   capacity: number;
@@ -18,6 +19,13 @@ export type HostEvent = {
   archived: boolean;
   total: number;
   registrationFields?: RegistrationField[];
+  coverImage?: string;
+  coverZoom?: number;
+  coverX?: number;
+  coverY?: number;
+  participationType?: 'Solo' | 'Team' | 'Both';
+  minTeamSize?: number;
+  maxTeamSize?: number;
 };
 export type RegistrationField = {
   key: string;
@@ -180,6 +188,8 @@ export const availability = (e: HostEvent) =>
   status(e) === 'Ended' || e.closed ||
   (timestamp(e.registrationEnd) !== null && timestamp(e.registrationEnd)! <= Date.now())
     ? 'Registration closed'
+    : timestamp(e.registrationStart) !== null && timestamp(e.registrationStart)! > Date.now()
+      ? 'Coming soon'
     : e.total >= e.capacity
       ? 'Event full'
       : 'Registration open';

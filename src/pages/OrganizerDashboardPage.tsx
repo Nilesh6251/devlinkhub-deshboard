@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { GradientButton } from '@/components/ui/GradientButton';
-import { StatCard } from '@/components/ui/StatCard';
+import { StatCard, StatsGrid } from '@/components/ui/StatCard';
 import { ChartCard } from '@/components/ui/ChartCard';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { Skeleton } from '@/components/ui/Skeletons';
@@ -33,7 +33,6 @@ import { Gauge, Segmented } from '@/components/skeuo';
 import {
   MotionCard,
   MotionItem,
-  MotionList,
   MotionListItem,
   MotionStack,
 } from '@/components/motion';
@@ -169,7 +168,7 @@ export const OrganizerDashboardPage: React.FC = () => {
       </h1>
 
       {/* Primary KPI Overview Strip */}
-      <MotionList className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatsGrid>
         <MotionListItem index={0}>
           <StatCard
             title="Registered Builders"
@@ -208,7 +207,7 @@ export const OrganizerDashboardPage: React.FC = () => {
             icon={<Eye className="h-4 w-4" />}
           />
         </MotionListItem>
-      </MotionList>
+      </StatsGrid>
 
       {/* Main Telemetry Chart + Readiness Summary */}
       <MotionItem>

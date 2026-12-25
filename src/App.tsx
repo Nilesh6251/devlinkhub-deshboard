@@ -15,6 +15,8 @@ const Participants = lazy(() =>
   import('./hosting/Management').then((m) => ({ default: m.Participants }))
 );
 const Projects = lazy(() => import('./hosting/Management').then((m) => ({ default: m.Projects })));
+const JudgingPage = lazy(() => import('./hosting/PeopleWorkspace').then((m) => ({ default: m.JudgingPage })));
+const MentorsPage = lazy(() => import('./hosting/PeopleWorkspace').then((m) => ({ default: m.MentorsPage })));
 const Posts = lazy(() => import('./hosting/Management').then((m) => ({ default: m.Posts })));
 const ActivityPage = lazy(() =>
   import('./hosting/Management').then((m) => ({ default: m.ActivityPage }))
@@ -114,7 +116,8 @@ function OrganizerApp() {
         <Route path="participants" element={<Participants />} />
         <Route path="teams" element={<Projects mode="Teams" />} />
         <Route path="submissions" element={<Projects mode="Submissions" />} />
-        <Route path="judging" element={<Projects mode="Judging" />} />
+        <Route path="judging" element={<JudgingPage />} />
+        <Route path="mentors" element={<MentorsPage />} />
         <Route path="schedule" element={<Posts schedule />} />
         <Route path="announcements" element={<Posts />} />
         <Route path="certificates" element={<Participants certificates />} />

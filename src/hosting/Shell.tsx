@@ -55,6 +55,7 @@ const links = [
   { path: 'teams', label: 'Teams', icon: UsersRound, hack: true },
   { path: 'submissions', label: 'Submissions', icon: FolderGit2, hack: true },
   { path: 'judging', label: 'Judging', icon: Gavel, hack: true },
+  { path: 'mentors', label: 'Mentors', icon: UserRound },
   { path: 'schedule', label: 'Schedule', icon: CalendarClock },
   { path: 'announcements', label: 'Announcements', icon: Megaphone },
   { path: 'certificates', label: 'Certificates', icon: Award },
@@ -216,8 +217,6 @@ function Header({ toggle, open }: { toggle: () => void; open: () => void }) {
   const [read, setRead] = useState('');
   const latest = data.activity[0]?.id;
   useGlobalShortcuts({
-    onToggleCommandPalette: () => (modal ? close() : search()),
-    onOpenCommandPalette: search,
     onToggleCopilot: search,
     onToggleShortcuts: () => setModal('shortcuts'),
     onNavigateDashboard: () => navigate('/app'),
@@ -278,7 +277,6 @@ function Header({ toggle, open }: { toggle: () => void; open: () => void }) {
         <button className="search-trigger" aria-label="Search" onClick={search}>
           <Search />
           <span>Search anything...</span>
-          <kbd>⌘ K</kbd>
         </button>
         <button
           title={dark ? 'Light mode' : 'Dark mode'}
@@ -325,7 +323,6 @@ function Header({ toggle, open }: { toggle: () => void; open: () => void }) {
       {modal === 'shortcuts' && (
         <Popup title="Keyboard shortcuts" close={close}>
           <div className="dl-results">
-            <p>Ctrl or ⌘ + K &nbsp; Search workspace</p>
             <p>G then D &nbsp; Dashboard</p>
             <p>G then A &nbsp; Analytics</p>
             <p>G then P &nbsp; Activity</p>

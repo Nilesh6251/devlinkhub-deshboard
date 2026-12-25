@@ -220,18 +220,23 @@
   .public-grid {
     grid-template-columns: 1fr;
   }
-  .registration-cta { align-items: stretch; flex-direction: column; }
+  .public-content { grid-template-columns: 1fr; }
+  .registration-cta { margin-top: 0 !important; }
   .registration-cta .btn { width: 100%; }
   .event-info-cards { grid-template-columns: 1fr; }
+  .event-people-grid { grid-template-columns: 1fr; }
+  .profile-fields { grid-template-columns: 1fr; }
+  .profile-fields .span { grid-column: auto; }
   .builder-controls { grid-template-columns: 1fr; }
   .builder-controls .span { grid-column: auto; }
   .builder-add-row { align-items: stretch; flex-direction: column; }
   .builder-add-row select { max-width: none; }
   .builder-preview-grid { grid-template-columns: 1fr; }
-  .schedule-grid { grid-template-columns: 1fr; }
+  .registration-date-grid { grid-template-columns: 1fr; }
   .registration-row { grid-template-columns: minmax(0, 1fr) 70px 86px; }
   .custom-field-row { flex-direction: column; }
   .custom-field-row .btn { width: 100%; }
+  .cover-adjustments { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
   .dl {
@@ -331,7 +336,7 @@
   }
   .header-tools {
     gap: 3px;
-    margin-right: -3px;
+    margin: 0 0 0 auto;
   }
   .switcher {
     padding: 4px;

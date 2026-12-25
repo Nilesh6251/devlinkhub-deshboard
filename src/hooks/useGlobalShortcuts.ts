@@ -1,8 +1,6 @@
 import { useEffect, useRef } from 'react';
 
 interface GlobalShortcutsOptions {
-  onToggleCommandPalette: () => void;
-  onOpenCommandPalette: () => void;
   onToggleCopilot: () => void;
   onToggleShortcuts: () => void;
   onNavigateDashboard: () => void;
@@ -35,7 +33,7 @@ function hasOpenDialog(): boolean {
 
 /**
  * Centralized keyboard shortcut manager for DevLinkHub.
- * Handles Ctrl/Cmd+K, Ctrl/Cmd+J, and single-key shortcuts (/, ?, G+D/A/P)
+ * Handles Ctrl/Cmd+J and single-key shortcuts (?, G+D/A/P)
  * while ignoring keystrokes inside editable elements or open dialogs.
  */
 export function useGlobalShortcuts(options: GlobalShortcutsOptions): void {
@@ -59,14 +57,8 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions): void {
 
       const key = e.key.toLowerCase();
 
-      // Modifier shortcuts work globally (Ctrl/Cmd + K, Ctrl/Cmd + J)
+      // Modifier shortcut for the copilot only.
       if ((e.ctrlKey || e.metaKey) && !e.altKey) {
-        if (key === 'k') {
-          e.preventDefault();
-          clearGSequence();
-          optionsRef.current.onToggleCommandPalette();
-          return;
-        }
         if (key === 'j') {
           e.preventDefault();
           clearGSequence();
@@ -88,13 +80,6 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions): void {
       // Single-key shortcuts only fire when no dialog/modal is open
       if (hasOpenDialog()) {
         clearGSequence();
-        return;
-      }
-
-      if (e.key === '/') {
-        e.preventDefault();
-        clearGSequence();
-        optionsRef.current.onOpenCommandPalette();
         return;
       }
 

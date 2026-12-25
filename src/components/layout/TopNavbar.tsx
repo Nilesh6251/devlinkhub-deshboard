@@ -44,7 +44,6 @@ import { useAppStore } from '@/store/useAppStore';
 import { FIXED_INITIATIVE } from '@/data/config';
 import { useParticipantsQuery, useTeamsQuery } from '@/hooks/useDashboardData';
 import { SEARCHABLE_PAGES } from '@/lib/searchPages';
-import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { ThemeMode } from '@/types';
 
@@ -256,7 +255,7 @@ export const TopNavbar: React.FC = () => {
                     if (picked) selectSearchResult(picked.path);
                   }
                 }}
-                placeholder={t(locale, 'searchPlaceholder')}
+                placeholder="Search anything..."
                 aria-label="Search pages, squads, builders"
                 className="h-full w-full min-w-0 flex-1 bg-transparent text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
@@ -272,11 +271,7 @@ export const TopNavbar: React.FC = () => {
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
-              ) : (
-                <kbd className="pointer-events-none hidden shrink-0 rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-muted)] lg:inline-block">
-                  ⌘K
-                </kbd>
-              )}
+              ) : null}
             </div>
 
             {searchFocused && navSearch.trim().length > 0 && (
@@ -858,12 +853,10 @@ export const TopNavbar: React.FC = () => {
       >
         <div className="space-y-2 text-[13px]">
           {[
-            { keys: 'Ctrl / Cmd + K', action: 'Open Command Palette' },
             { keys: 'Ctrl / Cmd + J', action: 'Toggle DevLink AI Copilot' },
             { keys: 'G then D', action: 'Jump to Mission Control' },
             { keys: 'G then A', action: 'Jump to Insights' },
             { keys: 'G then P', action: 'Jump to Build Pulse' },
-            { keys: '/', action: 'Quick focus Command Palette' },
             { keys: '?', action: 'Toggle this shortcuts guide' },
           ].map((row) => (
             <div

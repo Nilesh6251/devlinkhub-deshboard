@@ -18,6 +18,8 @@ import {
 import { Blank, Brand, EventBanner, Form } from './ui';
 import { registrationCount, saveLocalRegistration } from './localRegistrations';
 import { getRegistrationForm } from './formBuilder';
+import { getEventSettings } from './eventSettings';
+import { getEventPeople, type EventProfile } from './eventPeople';
 
 export function organizerDestination(search: string) {
   const to = new URLSearchParams(search).get('redirect') || '';
@@ -289,7 +291,9 @@ export function PublicPage() {
       </div>
     );
   const { entries } = data;
-  const event = { ...data.event, registrationFields: getRegistrationForm(data.event) };
+  const settings = getEventSettings(data.event);
+  const event = { ...data.event, ...settings, registrationStart: data.event.start, registrationFields: getRegistrationForm(data.event) };
+  const people = getEventPeople(event.id);
   const displayEvent = { ...event, total: localCount };
   const open = availability({ ...event, total: localCount }) === 'Registration open';
   return (
@@ -300,7 +304,7 @@ export function PublicPage() {
         <div className="event-info-cards">
           <div className="event-info-card"><CalendarDays /><span><small>Event Date</small><b>{range(event)}</b></span></div>
           <div className="event-info-card"><Users /><span><small>Total Registrations</small><b>{localCount.toLocaleString()} / {event.capacity.toLocaleString()}</b></span></div>
-          <div className="event-info-card"><Users /><span><small>Maximum Team Size</small><b>{event.type === 'Hackathon' ? `${event.teamSize} participants` : 'Individual event'}</b></span></div>
+          <div className="event-info-card"><Users /><span><small>Participation</small><b>{event.participationType === 'Solo' ? 'Solo' : event.participationType === 'Team' ? `Teams of ${event.minTeamSize}–${event.maxTeamSize}` : `Solo or teams of ${event.minTeamSize}–${event.maxTeamSize}`}</b></span></div>
         </div>
         <article className="dl-panel padded public-details">
           <h2>About the Event</h2>
@@ -321,17 +325,33 @@ export function PublicPage() {
               </section>
             );
           })}
-          <section className="registration-cta">
-            <div>
-              <h2>{open ? 'Registration is open' : availability({ ...event, total: localCount })}</h2>
-              <p>{open ? 'Reserve your spot today.' : 'Registration is currently unavailable.'}</p>
-            </div>
-            {open && <Link className="btn primary" to={`/events/${event.id}/register`}>Register Now <ArrowRight /></Link>}
-          </section>
+          {people.mentors.length > 0 && <ProfileSection title="Meet Our Mentors" profiles={people.mentors} />}
+          {people.judges.length > 0 && <ProfileSection title="Meet Our Judges" profiles={people.judges} />}
         </article>
+        <aside className="registration-cta">
+          <div className="status-line"><i />{open ? 'Registration is open' : availability({ ...event, total: localCount })}</div>
+          <h2>Ready to participate?</h2>
+          <p>{open ? 'Reserve your spot today.' : 'Registration is currently unavailable.'}</p>
+          {open && <Link className="btn primary" to={`/events/${event.id}/register`}>Register Now <ArrowRight /></Link>}
+        </aside>
       </div>
     </div>
   );
+}
+
+function ProfileSection({ title, profiles }: { title: string; profiles: EventProfile[] }) {
+  return <section className="public-people-section"><h2>{title}</h2><div className="public-profile-grid">{profiles.map((profile) => <ProfileCard key={profile.id} profile={profile} />)}</div></section>;
+}
+
+function ProfileCard({ profile }: { profile: EventProfile }) {
+  return <article className="public-profile-card">
+    {profile.photo ? <img src={profile.photo} alt={profile.name || 'Profile'} /> : <span className="public-profile-avatar">{(profile.name || '?').slice(0, 1).toUpperCase()}</span>}
+    <h3>{profile.name || 'Event profile'}</h3>
+    {(profile.designation || profile.company) && <p>{[profile.designation, profile.company].filter(Boolean).join(' · ')}</p>}
+    {profile.expertise && <p>{profile.expertise}</p>}
+    {profile.bio && <p className="preserve">{profile.bio}</p>}
+    {profile.linkedin && <a className="text-link" href={profile.linkedin} target="_blank" rel="noreferrer">View LinkedIn ↗</a>}
+  </article>;
 }
 
 export function RegistrationPage() {
@@ -345,7 +365,7 @@ export function RegistrationPage() {
   usePageMeta((data?.event.name || 'Event') + ' registration · DevLinkHub', 'Register for this event.');
   if (isPending) return <p role="status" className="p-8">Loading registration form…</p>;
   if (!data || error) return <div className="dl"><Blank title="Event unavailable"><p>{message(error)}</p><button className="btn" onClick={() => refetch()}>Retry</button></Blank></div>;
-  const event = { ...data.event, registrationFields: getRegistrationForm(data.event) };
+  const event = { ...data.event, ...getEventSettings(data.event), registrationStart: data.event.start, registrationFields: getRegistrationForm(data.event) };
   const open = availability({ ...event, total: registrationCount(event) }) === 'Registration open';
   return <div className="dl public-page registration-page">
     <Brand />
@@ -372,7 +392,8 @@ export function RegistrationPage() {
 }
 
 function RegistrationFields({ event }: { event: HostEvent }) {
-  const [sameMobile, setSameMobile] = useState(false);
+  const participation = event.participationType || 'Both';
+  const [teamMode, setTeamMode] = useState<'Solo' | 'Team'>(participation === 'Team' ? 'Team' : 'Solo');
   const fields = event.registrationFields || [];
   return <>
     <h3>Registration Details</h3>
@@ -383,12 +404,16 @@ function RegistrationFields({ event }: { event: HostEvent }) {
             : <input name={field.key} type={field.type} required={field.required} placeholder={field.placeholder} defaultValue={field.defaultValue} maxLength={500} />}
       {field.helpText && <small>{field.helpText}</small>}
     </label>)}
-    {fields.some((field) => field.key === 'mobile') && fields.some((field) => field.key === 'whatsapp') && <label className="check"><input type="checkbox" checked={sameMobile} onChange={(e) => {
-      setSameMobile(e.target.checked);
-      const mobile = e.currentTarget.form?.elements.namedItem('mobile') as HTMLInputElement | null;
-      const whatsapp = e.currentTarget.form?.elements.namedItem('whatsapp') as HTMLInputElement | null;
-      if (mobile && whatsapp) whatsapp.value = e.target.checked ? mobile.value : '';
-    }} /> Same as mobile number</label>}
+    {event.type === 'Hackathon' && <>
+      {participation === 'Both' && <label>Participation type<select name="teamChoice" value={teamMode} onChange={(e) => setTeamMode(e.target.value as 'Solo' | 'Team')}><option>Solo</option><option>Team</option></select></label>}
+      {participation !== 'Solo' && teamMode === 'Team' && <>
+        <label>Team name *<input name="teamName" required maxLength={80} /></label>
+        {Array.from({ length: Math.max(0, (event.maxTeamSize || event.teamSize || 4) - 1) }, (_, index) => <div className="team-member-row" key={index}>
+          <label>Team member {index + 2}{index < (event.minTeamSize || 2) - 1 ? <span className="required-mark"> *</span> : ' (optional)'}<input name={`teamMember${index + 1}`} required={index < (event.minTeamSize || 2) - 1} placeholder="Full name" /></label>
+          <label>Email (optional)<input name={`teamMember${index + 1}Email`} type="email" placeholder="Email address" /></label>
+        </div>)}
+      </>}
+    </>}
     <input type="hidden" name="eventName" value={event.name} />
     <input type="hidden" name="eventCategory" value={event.type} />
   </>;

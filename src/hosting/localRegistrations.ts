@@ -16,6 +16,7 @@ export type LocalRegistration = Person & {
   linkedin: string;
   github: string;
   registeredAt: number;
+  isDemo?: boolean;
 };
 
 const key = (eventId: string) => `devlinkhub:registrations:${eventId}`;
@@ -43,4 +44,9 @@ export function saveLocalRegistration(event: HostEvent, input: Record<string, st
 }
 export function deleteLocalRegistration(eventId: string, id: string) {
   localStorage.setItem(key(eventId), JSON.stringify(read(eventId).filter((record) => record.id !== id)));
+}
+export function updateLocalRegistration(eventId: string, id: string, patch: Partial<LocalRegistration>) {
+  const records = read(eventId).map((record) => record.id === id ? { ...record, ...patch } : record);
+  localStorage.setItem(key(eventId), JSON.stringify(records));
+  window.dispatchEvent(new StorageEvent('storage', { key: key(eventId) }));
 }

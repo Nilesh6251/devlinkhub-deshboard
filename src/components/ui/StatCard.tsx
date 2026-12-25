@@ -17,6 +17,10 @@ interface StatCardProps {
   className?: string;
 }
 
+export function StatsGrid({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return <div className={`kpi-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 ${className}`}>{children}</div>;
+}
+
 export const StatCard: React.FC<StatCardProps> = React.memo(
   ({
     title,
@@ -34,7 +38,7 @@ export const StatCard: React.FC<StatCardProps> = React.memo(
     const positive = (deltaPercent ?? 0) >= 0;
 
     return (
-      <MotionCard className={cn('saas-card p-4 sm:p-5', className)}>
+      <MotionCard className={cn('saas-card kpi-card flex min-h-[130px] flex-col p-4 sm:p-5', className)}>
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--text-secondary)]">

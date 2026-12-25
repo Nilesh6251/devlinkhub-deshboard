@@ -15,13 +15,16 @@ import { toast } from 'sonner';
 import { useAppStore } from '@/store/useAppStore';
 import { request, useWorkspace, range, copy, eventLink, type HostEvent } from './model';
 import { Blank, CreateButton, Dropdown, EventBadge, Form, Heading, Option, Popup } from './ui';
+import { clearDemoData, getDemoEvents, loadDemoData, resetDemoData } from './demoData';
 
 export function Events() {
   const { events, edit, choose, refresh } = useWorkspace();
   const navigate = useNavigate();
+  const [demoEvents] = useState(() => getDemoEvents());
   const [archive, setArchive] = useState<HostEvent>();
   const [filter, setFilter] = useState('Active');
-  const list = events.filter((e) =>
+  const allEvents = [...events, ...demoEvents.filter((demo) => !events.some((event) => event.id === demo.id))];
+  const list = allEvents.filter((e) =>
     filter === 'Archived'
       ? e.archived
       : !e.archived && (filter === 'Active' || (filter === 'Published') === e.published)
@@ -45,7 +48,7 @@ export function Events() {
       {list.length ? (
         <div className="event-list">
           {list.map((e) => (
-            <article key={e.id} className="dl-panel">
+              <article key={e.id} className="dl-panel">
               <div className={'event-thumb cover-' + e.cover}>
                 <span className="dl-art" />
                 <EventBadge event={e} />
@@ -65,7 +68,7 @@ export function Events() {
                   {e.total.toLocaleString()} / {e.capacity.toLocaleString()} registered
                 </p>
                 <div className="actions">
-                  {e.archived ? (
+                  {(e as HostEvent & { isDemo?: boolean }).isDemo ? <span className="dl-badge">Demo preview</span> : e.archived ? (
                     <button className="btn" onClick={() => setArchive(e)}>
                       <ArchiveRestore />
                       Restore as draft
@@ -143,6 +146,7 @@ export function Account({ profile = false }: { profile?: boolean }) {
   const { user, refresh } = useWorkspace();
   const theme = useAppStore((s) => s.theme),
     setTheme = useAppStore((s) => s.setTheme);
+  const [demoAction, setDemoAction] = useState<'reset' | 'clear' | null>(null);
   return (
     <>
       <Heading title={profile ? 'My profile' : 'Settings'} />
@@ -173,6 +177,15 @@ export function Account({ profile = false }: { profile?: boolean }) {
             )}
           </Form>
         </section>
+        {!profile && <section className="dl-panel padded demo-data-panel">
+          <h2>Demo data</h2>
+          <p>Load fictional, interconnected records for local preview. Demo records are marked and never replace your real records.</p>
+          <div className="actions">
+            <button className="btn primary" onClick={() => { loadDemoData(); toast.success('Demo data loaded'); }}>Load Demo Data</button>
+            <button className="btn" onClick={() => setDemoAction('reset')}>Reset Demo Data</button>
+            <button className="btn danger" onClick={() => setDemoAction('clear')}>Clear Demo Data</button>
+          </div>
+        </section>}
         <section className="dl-panel padded">
           <h2>Appearance</h2>
           <label>
@@ -226,6 +239,7 @@ export function Account({ profile = false }: { profile?: boolean }) {
           </section>
         )}
       </div>
+      {demoAction && <Popup title={`${demoAction === 'reset' ? 'Reset' : 'Clear'} demo data?`} close={() => setDemoAction(null)}><p>{demoAction === 'reset' ? 'This will replace only existing demo records with the standard preview dataset.' : 'This will remove only records marked as demo. Real records will remain unchanged.'}</p><div className="popup-actions"><button className="btn" onClick={() => setDemoAction(null)}>Cancel</button><button className="btn danger" onClick={() => { if (demoAction === 'reset') resetDemoData(); else clearDemoData(); setDemoAction(null); toast.success(`Demo data ${demoAction === 'reset' ? 'reset' : 'cleared'}`); }}>Confirm</button></div></Popup>}
     </>
   );
 }
@@ -259,7 +273,7 @@ export function Help() {
           hide the public page while keeping your records.
         </p>
         <h3>Keyboard shortcuts</h3>
-        <p>Press Ctrl or ⌘ + K to search. Press ? to see all shortcuts.</p>
+        <p>Use the search bar to find events, pages, people, or teams.</p>
         {user.demo && (
           <>
             <h3>Sample tools</h3>

@@ -191,7 +191,7 @@ export function EventBanner({
 }) {
   return (
     <section className={'dl-hero cover-' + event.cover}>
-      <div className="dl-art" />
+      <div className="dl-art" style={event.coverImage ? { backgroundImage: `url(${event.coverImage})`, backgroundPosition: `${event.coverX ?? 50}% ${event.coverY ?? 50}%`, transform: `scale(${event.coverZoom ?? 1})` } : undefined} />
       <div className="hero-content">
         <div className="hero-status">
           <EventBadge event={event} />
